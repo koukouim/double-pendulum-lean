@@ -96,6 +96,50 @@ theorem always_safe {Θ : ℕ → Set Par} (hΘ : Antitone Θ) {θ : Par} (hθ :
   exact fun k => ⟨key k, (key k).safe 0 _ (key k).start⟩
 end Abstract
 
+/-! ## 補正の予算を守らせる規則 -/
+
+section Budget
+variable {Z : Type*}
+
+/-- 計画 `π` の補正は長さ `n` で終わり、その 2 乗和は `r` 以下 -/
+def Within (n : ℕ) (r : ℝ) (π : Plan Z ℝ) : Prop :=
+  (∀ j, n ≤ j → π.c j = 0) ∧ ∑ j ∈ Finset.range n, π.c j ^ 2 ≤ r
+
+/-- 時刻 `k` に残っている予算。最初の予算 `B` から、実際に使った補正の 2 乗を引いたもの -/
+def remaining (B : ℝ) (π : ℕ → Plan Z ℝ) (k : ℕ) : ℝ :=
+  B - ∑ i ∈ Finset.range k, (π i).c 0 ^ 2
+
+/-- 計画の続きは、使った分だけ減った予算に収まる -/
+theorem Within.shift {n : ℕ} {r : ℝ} {π : Plan Z ℝ} (h : Within n r π) :
+    Within n (r - π.c 0 ^ 2) π.shift := by
+  refine ⟨fun j hj => h.1 (j + 1) (by omega), ?_⟩
+  have h1 := Finset.sum_range_succ' (fun j => π.c j ^ 2) n
+  rw [Finset.sum_range_succ, h.1 n le_rfl] at h1
+  have h2 := h.2
+  change ∑ j ∈ Finset.range n, π.c (j + 1) ^ 2 ≤ _
+  linarith
+
+/-- **予算の規則**：残りの予算に収まる提案だけを採用すれば、どの時刻の計画も残りの予算に収まる -/
+theorem within_budget {n : ℕ} {B : ℝ} {π prop : ℕ → Plan Z ℝ} {ok : ℕ → Prop}
+    (h0 : Within n B (π 0))
+    (hπ : ∀ k, π (k + 1) = supervise (ok k ∧ Within n (remaining B π (k + 1)) (prop (k + 1)))
+      (prop (k + 1)) (π k)) (k : ℕ) : Within n (remaining B π k) (π k) := by
+  induction k with
+  | zero => simpa [remaining] using h0
+  | succ k ih =>
+    rw [hπ k, supervise]
+    split_ifs with h
+    · exact h.2
+    · have e : remaining B π (k + 1) = remaining B π k - (π k).c 0 ^ 2 := by
+        rw [remaining, remaining, Finset.sum_range_succ]; ring
+      rw [e]
+      exact ih.shift
+
+theorem remaining_nonneg {n : ℕ} {B : ℝ} {π : ℕ → Plan Z ℝ} {k : ℕ}
+    (h : Within n (remaining B π k) (π k)) : 0 ≤ remaining B π k :=
+  (Finset.sum_nonneg fun _ _ => sq_nonneg _).trans h.2
+end Budget
+
 /-! ## 二重倒立振子に当てはめる -/
 
 /-- 補正 `c` を加えた閉ループ。`e` は位置と角度の推定誤差 -/
@@ -115,7 +159,7 @@ theorem filt_eq_step (p : Fin 3 → ℝ) (x : Fin 6 → ℝ) (z : Fin 8 → ℝ)
       Data.X0, Data.X1, Data.X2, Data.X3, mulVec, dotProduct, Fin.sum_univ_succ, Matrix.add_apply]
     ring
 
-/-- 制約：範囲 `Θ` のどの `p` で推定しても、台車 ±1 m、角度 ±0.2 rad 以内。力は 20 N 以内 -/
+/-- 制約：範囲 `Θ` のどの `p` で推定しても、台車 ±1 m、角度 ±0.2 rad 以内。力の指令値は 20 N 以内 -/
 def SafeP (z : Fin 8 → ℝ) (c : ℝ) : Prop :=
   |Kz z + c| ≤ 20 ∧ ∀ p ∈ Box, |meas (est p z) 0| ≤ 1 ∧ |meas (est p z) 1| ≤ 1 / 5
     ∧ |meas (est p z) 2| ≤ 1 / 5

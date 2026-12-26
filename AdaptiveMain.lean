@@ -66,7 +66,7 @@ theorem Supervised.z_step (h : Supervised p a b x z π prop extra) (k : ℕ) :
     z (k + 1) = step p (fun i => axis (x k - est p (z k)) i 0) (z k) ((π k).c 0) := by
   rw [h.run.filt, filt_eq_step]
 
-/-- **全体の定理 (i) 安全性**：`Box` のどの `p` でも、学習器が何を提案しても、力は 20 N 以内、
+/-- **全体の定理 (i) 安全性**：`Box` のどの `p` でも、学習器が何を提案しても、力の指令値は 20 N 以内、
 台車と角度は「1 m・0.2 rad ＋ その時点の推定誤差の上限」以内にとどまる -/
 theorem Supervised.safe (h : Supervised p a b x z π prop extra) (k : ℕ) :
     |Kz (z k) + (π k).c 0| ≤ 20 ∧ |x k 0| ≤ 1 + eta a b k 0 ∧

@@ -213,7 +213,7 @@ theorem plan0_valid {θ₁ θ₂ : ℝ} (h₁ : |θ₁| ≤ 1 / 120) (h₂ : |θ
 
 /-- **具体例**：台車の質量、2 本の振子の質量、モータの力が、それぞれ公称値から ±15 % 以内で
 ずれているとする。静止状態で傾きが 1/120 rad 以内なら、学習器 `prop` が何を提案しても、
-力は 20 N 以内、台車は ±1.001 m 以内、角度は ±0.201 rad 以内にとどまる。
+20 ms ごとのどの制御時刻でも、力の指令値は 20 N 以内、台車は ±1.001 m 以内、角度は ±0.201 rad 以内にとどまる。
 さらに、コスト `J` の条件を満たす提案だけを採用すれば、直立に戻る。 -/
 theorem uncertain_pendulum {M m₁ m₂ ρ θ₁ θ₂ : ℝ} (hM : |M - 1| ≤ 0.15)
     (hm₁ : |m₁ - 0.2| ≤ 0.15 * 0.2) (hm₂ : |m₂ - 0.2| ≤ 0.15 * 0.2) (hρ : |ρ - 1| ≤ 0.15)
@@ -252,5 +252,32 @@ theorem uncertain_pendulum {M m₁ m₂ ρ θ₁ θ₂ : ℝ} (hM : |M - 1| ≤ 
   have e2 := small k 2
   norm_num at s2 s3 ⊢
   exact ⟨s0, by linarith, by linarith, by linarith⟩
+
+/-- 力の指令値 `u` が 20 N 以内なら、実際に出る力 `ρu` は 23 N 以内 -/
+theorem actual_force_le {ρ u : ℝ} (hρ : |ρ - 1| ≤ 0.15) (hu : |u| ≤ 20) : |ρ * u| ≤ 23 := by
+  rw [abs_mul]
+  have h1 : |ρ| ≤ 1.15 := by
+    rw [abs_le] at hρ ⊢; constructor <;> linarith [hρ.1, hρ.2]
+  calc |ρ| * |u| ≤ 1.15 * 20 := mul_le_mul h1 hu (abs_nonneg _) (by norm_num)
+    _ = 23 := by norm_num
+
+/-- **予算の規則を使った直立への復帰**：最初に予算 `B` を決め、検査に通り、かつ残りの予算に収まる
+提案だけを採用すれば、学習器 `prop` が何を提案しても、振子は直立に戻る。
+`J` についての仮定は要らない。 -/
+theorem uncertain_pendulum_upright {M m₁ m₂ ρ θ₁ θ₂ B : ℝ} {n : ℕ} (hB : 0 ≤ B)
+    (hM : |M - 1| ≤ 0.15) (hm₁ : |m₁ - 0.2| ≤ 0.15 * 0.2) (hm₂ : |m₂ - 0.2| ≤ 0.15 * 0.2)
+    (hρ : |ρ - 1| ≤ 0.15) (h₁ : |θ₁| ≤ 1 / 120) (h₂ : |θ₂| ≤ 1 / 120)
+    {x : ℕ → Fin 6 → ℝ} {z : ℕ → Fin 8 → ℝ} {π prop : ℕ → Plan (Fin 8 → ℝ) ℝ}
+    (hx0 : x 0 = ![0, 0, θ₁, 0, θ₂, 0]) (hz0 : z 0 = z0 θ₁ θ₂) (hπ0 : π 0 = plan0)
+    (hrun : Run ![ρ / M, (m₁ + m₂) / M, (m₁ + m₂) / m₁] x z fun k => Kz (z k) + (π k).c 0)
+    (hnext : ∀ k, π (k + 1) = supervise
+      (Valid step (errSet a₀ b₀) SafeP (k + 1) (ident Box x z (eta a₀ b₀) (k + 1)) (z (k + 1))
+        (prop (k + 1)) ∧ Within n (remaining B π (k + 1)) (prop (k + 1))) (prop (k + 1)) (π k)) :
+    Tendsto x atTop (𝓝 0) := by
+  have hw := within_budget (n := n) (B := B) (by rw [hπ0]; simp [Within, plan0, hB]) hnext
+  refine (uncertain_pendulum hM hm₁ hm₂ hρ h₁ h₂ hx0 hz0 hπ0 hrun hnext).2 (remaining B π)
+    (fun k => remaining_nonneg (hw k)) fun k => ?_
+  rw [remaining, remaining, Finset.sum_range_succ]
+  linarith
 
 end Adaptive

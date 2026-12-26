@@ -46,3 +46,6 @@ import AdaptiveExample
 #print axioms Adaptive.Supervised.upright
 #print axioms Adaptive.plan0_valid
 #print axioms Adaptive.uncertain_pendulum
+#print axioms Adaptive.within_budget
+#print axioms Adaptive.actual_force_le
+#print axioms Adaptive.uncertain_pendulum_upright

@@ -36,8 +36,8 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 定理 4（範囲内のどの値でも縮む） | `ratios_mem_box`、`robust_contract` | `Adaptive.lean` |
 | 定理 5（安全な計画は途切れない） | `Valid.shift`、`Valid.mono` | `Tube.lean` |
 | 定理 6（学習器によらない安全性） | `always_safe` | `Tube.lean` |
-| 定理 7（補正の予算） | `Supervised.upright` | `AdaptiveMain.lean` |
-| 定理 8（全体） | `uncertain_pendulum` | `AdaptiveExample.lean` |
+| 定理 7（補正の予算） | `within_budget`、`Supervised.upright` | `Tube.lean`、`AdaptiveMain.lean` |
+| 定理 8（全体） | `uncertain_pendulum`、`actual_force_le`、`uncertain_pendulum_upright` | `AdaptiveExample.lean` |
 
 記事の図と表は、`search/` の `adaptive_mpc.py`、`adaptive_sim.py`、`adaptive_figs.py` で作り直せます（`numpy`、`scipy`、`cvxpy`、`matplotlib`、日本語フォント Noto Sans CJK JP が必要）。ここで使う計画の検査は数値計算で、Lean の `Valid` を満たすことは証明していません。
 

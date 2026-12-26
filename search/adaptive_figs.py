@@ -108,12 +108,12 @@ def vertices():
     for a in(ax.xaxis,ax.yaxis,ax.zaxis):a.pane.fill=False;a.pane.set_edgecolor('#e3e6ea');a._axinfo['grid']['color']='#eceff2'
     ax.tick_params(labelsize=8,colors=SUB);ax.view_init(20,-58);ax.legend(loc='upper center',bbox_to_anchor=(.5,1.07),ncol=1,frameon=False,fontsize=10)
     ax.set_box_aspect((1,1,.85),zoom=.92);fig.savefig(OUT+'fig05.png');plt.close(fig)
-def horizon():
+def horizon():  # 各点は、その長さまでで最良の計画
     t=pickle.load(open('adaptive_table.pkl','rb'));Ns=(0,3,6,10,15,20);fig,ax=plt.subplots(figsize=(7.6,4.1),dpi=190)
     for f,c,n in((.1,BL,'範囲が 1 割まで狭まった後'),(.5,GR,'範囲が半分になった後'),(1.,OR,'同定する前')):
-        v=[t[f,N] for N in Ns];ax.plot([N*.02 for N in Ns],v,'o-',color=c,lw=2,ms=6.5,mec='white',mew=1.2,clip_on=False,zorder=3);ax.text(.408,v[-1],f'{n}\n{v[-1]:.1f}°',va='center',fontsize=10.5,color=INK)
+        v=list(np.maximum.accumulate([t[f,N] for N in Ns]));ax.plot([N*.02 for N in Ns],v,'o-',color=c,lw=2,ms=6.5,mec='white',mew=1.2,clip_on=False,zorder=3);ax.text(.408,v[-1],f'{n}\n{v[-1]:.1f}°',va='center',fontsize=10.5,color=INK)
     clean(ax,('bottom','left'));ax.grid(axis='y',color='#eceff2');ax.set_axisbelow(True);ax.set_xlim(0,.4);ax.set_ylim(0,7.2);ax.set_yticks(range(0,8,2),[f'{i}°' for i in range(0,8,2)]);ax.set_xticks([0,.06,.12,.2,.3,.4],['0','0.06','0.12','0.2','0.3','0.4'])
-    ax.set_xlabel('先読みする長さ（秒）',fontsize=10.5,color=SUB);ax.set_title('安全な計画が見つかる最大の傾き',fontsize=12,color=INK,loc='left');fig.subplots_adjust(.08,.14,.72,.9);fig.savefig(OUT+'fig08.png');plt.close(fig)
+    ax.set_xlabel('先読みの長さの上限（秒）',fontsize=10.5,color=SUB);ax.set_title('安全な計画が見つかる最大の傾き',fontsize=12,color=INK,loc='left');fig.subplots_adjust(.08,.14,.72,.9);fig.savefig(OUT+'fig08.png');plt.close(fig)
 def supervisor():
     ph=(.9,1.1,.18,.215);R=[linear(ph,1.,300,m,amp=10,bias=10) for m in('raw','sup')]
     fig=plt.figure(figsize=(7.6,4.5),dpi=100);U=[];ln=[]
