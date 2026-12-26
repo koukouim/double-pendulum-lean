@@ -1,6 +1,7 @@
 import Jacobian
 import Safety
 import Robust
+import AdaptiveExample
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -30,3 +31,18 @@ import Robust
 #print axioms Pendulum.lqr_nonlinear_stable
 #print axioms Pendulum.lqr_nonlinear_stays_near
 #print axioms Pendulum.lqg_nonlinear_stable
+
+/-! ## 質量とモータの力に誤差がある場合 -/
+
+#print axioms Adaptive.eom_iff_ratios
+#print axioms Adaptive.eom_scale
+#print axioms Adaptive.ratios_mem_box
+#print axioms Adaptive.separation
+#print axioms Adaptive.true_mem_ident
+#print axioms Adaptive.robust_contract
+#print axioms Adaptive.always_safe
+#print axioms Adaptive.term_valid
+#print axioms Adaptive.Supervised.safe
+#print axioms Adaptive.Supervised.upright
+#print axioms Adaptive.plan0_valid
+#print axioms Adaptive.uncertain_pendulum
