@@ -1,0 +1,28 @@
+import Jacobian
+import Safety
+import Robust
+
+/-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
+
+#print axioms Control.lyapunov_direct
+#print axioms Control.lyapunov_indirect
+#print axioms Control.lqr_optimal
+#print axioms Control.lqr_optimal_eq
+#print axioms Control.kalman_completion
+#print axioms Control.separation_charpoly
+#print axioms Control.separation_lyapunov
+#print axioms Control.obsv_eq_ctrb_transpose
+#print axioms Control.pbh_of_ctrb
+#print axioms Control.lqr_gain_margin
+#print axioms Pendulum.controllable
+#print axioms Pendulum.observable_from_cart
+#print axioms Pendulum.angles_blind_to_cart
+#print axioms Pendulum.lqr_linear_stable
+#print axioms Pendulum.lqg_linear_stable
+#print axioms Pendulum.motor_gain_robust
+#print axioms Pendulum.cart_stays_in_half_meter
+#print axioms Pendulum.plant_eom
+#print axioms Pendulum.plant_hasFDerivAt
+#print axioms Pendulum.lqr_nonlinear_stable
+#print axioms Pendulum.lqr_nonlinear_stays_near
+#print axioms Pendulum.lqg_nonlinear_stable

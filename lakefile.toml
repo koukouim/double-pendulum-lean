@@ -1,0 +1,11 @@
+name = "double-pendulum"
+defaultTargets = ["DoublePendulum"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "daf38dc2e75627d77419ee635b040247f17d8f89"
+
+[[lean_lib]]
+name = "DoublePendulum"
+roots = ["Lyapunov", "Theory", "Separation", "Data", "RobustData", "Linear", "Safety", "Robust", "Nonlinear", "Jacobian", "Check", "Trace"]
