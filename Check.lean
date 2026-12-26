@@ -5,10 +5,12 @@ import Robust
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
 #print axioms Control.lyapunov_direct
+#print axioms Control.linear_stable
 #print axioms Control.lyapunov_indirect
 #print axioms Control.lqr_optimal
 #print axioms Control.lqr_optimal_eq
 #print axioms Control.kalman_completion
+#print axioms Control.observerLoop_eq
 #print axioms Control.separation_charpoly
 #print axioms Control.separation_lyapunov
 #print axioms Control.obsv_eq_ctrb_transpose
@@ -17,6 +19,8 @@ import Robust
 #print axioms Pendulum.controllable
 #print axioms Pendulum.observable_from_cart
 #print axioms Pendulum.angles_blind_to_cart
+#print axioms Pendulum.lqr_cert
+#print axioms Pendulum.observer_cert
 #print axioms Pendulum.lqr_linear_stable
 #print axioms Pendulum.lqg_linear_stable
 #print axioms Pendulum.motor_gain_robust
