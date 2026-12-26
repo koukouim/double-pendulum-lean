@@ -2,8 +2,8 @@
 
 Zenn の記事のコードです。
 
-- [二重倒立振子が倒れないことを Lean で証明する](https://zenn.dev/koukoui/articles/lean-double-pendulum)
-- [速度を測れないロボットは、なぜ立てるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-observer)
+- [1万回テストしても「倒れない」は証明できない](https://zenn.dev/koukoui/articles/lean-double-pendulum)
+- [速度がわからなくても「倒れない」は証明できるのか？](https://zenn.dev/koukoui/articles/lean-double-pendulum-observer)
 
 Lean 4.38.0-rc2 と、`lakefile.toml` で固定した Mathlib のコミットを使います。
 
