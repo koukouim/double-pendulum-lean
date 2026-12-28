@@ -4,9 +4,9 @@ Zenn の記事のコードです。
 
 - [1万回テストしても「倒れない」は証明できない](https://zenn.dev/koukoui/articles/lean-double-pendulum)
 - [速度がわからなくても「倒れない」は証明できるのか？](https://zenn.dev/koukoui/articles/lean-double-pendulum-observer)
-- [重さも力も正確にわからないロボットは、学びながら立てるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-adaptive)（公開準備中）
-- [ぶら下がった振子は、自分で立ち上がれるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-swing-up)（公開準備中）
-- [証明済みの振子が、ある日倒れた](https://zenn.dev/koukoui/articles/lean-double-pendulum-relearn)（公開準備中）
+- [重さも力も正確にわからないロボットは、学びながら立てるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-adaptive)
+- [ぶら下がった振子は、自分で立ち上がれるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-swing-up)
+- [証明済みの振子が、ある日倒れた](https://zenn.dev/koukoui/articles/lean-double-pendulum-relearn)
 
 Lean 4.38.0-rc2 と、`lakefile.toml` で固定した Mathlib のコミットを使います。
 
