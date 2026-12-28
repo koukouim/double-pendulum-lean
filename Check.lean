@@ -2,6 +2,8 @@ import Jacobian
 import Safety
 import Robust
 import AdaptiveExample
+import Hjb
+import Handoff
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -49,3 +51,21 @@ import AdaptiveExample
 #print axioms Adaptive.within_budget
 #print axioms Adaptive.actual_force_le
 #print axioms Adaptive.uncertain_pendulum_upright
+
+/-! ## 振り上げと、受け止める範囲 -/
+
+#print axioms Control.hjb_lower
+#print axioms Control.hjb_attained
+#print axioms Control.hjb_optimal
+#print axioms Control.lqr_hjb
+#print axioms Pendulum.den_pos
+#print axioms Pendulum.swingup_work
+#print axioms Pendulum.swingup_travel
+#print axioms Pendulum.Region.core
+#print axioms Control.lyapunov_region
+#print axioms Pendulum.catch_region
+#print axioms Pendulum.catch_upright
+#print axioms Pendulum.same_tilt_mem
+#print axioms Pendulum.any_tilt_mem
+#print axioms Pendulum.safe_handoff
+#print axioms Pendulum.handoff_by_estimate
