@@ -6,6 +6,7 @@ Zenn の記事のコードです。
 - [速度がわからなくても「倒れない」は証明できるのか？](https://zenn.dev/koukoui/articles/lean-double-pendulum-observer)
 - [重さも力も正確にわからないロボットは、学びながら立てるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-adaptive)（公開準備中）
 - [ぶら下がった振子は、自分で立ち上がれるのか](https://zenn.dev/koukoui/articles/lean-double-pendulum-swing-up)（公開準備中）
+- [証明済みの振子が、ある日倒れた](https://zenn.dev/koukoui/articles/lean-double-pendulum-relearn)（公開準備中）
 
 Lean 4.38.0-rc2 と、`lakefile.toml` で固定した Mathlib のコミットを使います。
 
@@ -29,6 +30,9 @@ lake build           # 証明を検査し、使っている公理と参照経路
 - `RegionData.lean`：受け止める範囲の証明書（自動生成）
 - `Region.lean`：非線形モデルのまま、LQR が必ず受け止める範囲
 - `Handoff.lean`：振り上げから LQR への切り替え
+- `DamperData.lean`：ヒンジに抵抗が加わったときの証明書（自動生成）
+- `Damper.lean`：抵抗のある振子のモデル、必要な仕事、第 4 回の保証が崩れること、作り直した保証
+- `Relearn.lean`：失敗のデータで候補を消す規則と、2 つの検査による引き継ぎ
 - `Check.lean`：公理の一覧、`Trace.lean`：参照経路をたどる `#path` コマンド
 - `search/`：ゲインと証明書を探した Python（証明の正しさには関係しない）。`search/run.sh` で作り直せる
 
@@ -59,6 +63,20 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 定理 6（推定値での切り替え） | `handoff_by_estimate` | `Handoff.lean` |
 
 範囲の証明書は `search/region_cert.py` で探し、`search/region_gen.py` で `RegionData.lean` にします。振り上げの計算と図は `swingup.py`、`swingup_figs.py` です（追加で `casadi` が必要）。振り上げが成功することは、シミュレーションで確かめただけです。
+
+## 記事の定理との対応：抵抗の変化と学び直し
+
+| 記事の定理 | Lean の定理 | ファイル |
+|---|---|---|
+| 定理 1（5 個の比） | `eom_iff_ratios` | `Damper.lean` |
+| 定理 2（古い保証は使えない） | `old_guarantee_breaks` | `Damper.lean` |
+| 定理 3（奪われる仕事） | `swingup_work`、`lost_nonneg` | `Damper.lean` |
+| 定理 4（3 つの収支） | `balance_cart`、`balance_lower`、`balance_upper` | `Relearn.lean` |
+| 定理 5（本当の値は消えない） | `Row.true_kept`、`balances_linear`、`remaining_antitone` | `Relearn.lean` |
+| 定理 6（作り直した保証） | `new_catch`、`new_upright`、`same_tilt_mem`、`any_tilt_mem` | `Damper.lean` |
+| 定理 7（引き継ぎは失敗しない） | `safe_relearn` | `Relearn.lean` |
+
+証明書は `search/damper_cert.py`、`search/damper_gen.py` で作ります。全体のシミュレーションは `relearn_demo.py`、`relearn_stats.py`、図は `damper_figs.py` です（先に `swingup.py` を実行）。測定値から係数の区間を求める計算は Python で書いたもので、区間が本当の値を含むことは証明していません。
 
 ## 証明の範囲
 

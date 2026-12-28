@@ -4,6 +4,7 @@ import Robust
 import AdaptiveExample
 import Hjb
 import Handoff
+import Relearn
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -69,3 +70,25 @@ import Handoff
 #print axioms Pendulum.any_tilt_mem
 #print axioms Pendulum.safe_handoff
 #print axioms Pendulum.handoff_by_estimate
+
+/-! ## ヒンジに抵抗が加わった振子の学び直し -/
+
+#print axioms Damper.eom_iff_ratios
+#print axioms Damper.before_is_plant
+#print axioms Damper.swingup_work
+#print axioms Damper.lost_nonneg
+#print axioms Damper.Data.core_old
+#print axioms Damper.old_guarantee_breaks
+#print axioms Damper.after_cand
+#print axioms Damper.Data.core
+#print axioms Damper.new_catch
+#print axioms Damper.new_upright
+#print axioms Damper.same_tilt_mem
+#print axioms Damper.any_tilt_mem
+#print axioms Damper.balance_cart
+#print axioms Damper.balance_lower
+#print axioms Damper.balance_upper
+#print axioms Damper.balances_linear
+#print axioms Damper.Row.true_kept
+#print axioms Damper.remaining_antitone
+#print axioms Damper.safe_relearn
