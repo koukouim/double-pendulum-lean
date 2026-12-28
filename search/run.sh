@@ -14,3 +14,6 @@ python3 robgen.py    # RobustData.lean を書き出す
 # python adaptive_mpc.py    # 先読みの長さと、計画が見つかる最大の傾き
 # python adaptive_sim.py --corners
 # OUT=figs python adaptive_figs.py
+
+# オブザーバ編のセンサ構成の比較と図 8（200 回のシミュレーション）
+# python observer_checks.py 200 fig08.png
