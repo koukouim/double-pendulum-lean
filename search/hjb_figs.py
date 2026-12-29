@@ -1,10 +1,11 @@
 """第 4 回の記事の図を描く。OUT に出力先を指定する"""
 import os
-from hjb_control import *
+from hjb_char import *
 import matplotlib;matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch,Rectangle
 from matplotlib.animation import FuncAnimation,PillowWriter
+# 図の数値は、しきい値のない 1 本の制御則のシミュレーション（ずれなし）
 plt.rcParams.update({'font.family':'Noto Sans CJK JP','axes.unicode_minus':False,'mathtext.fontset':'dejavuserif'})
 BL,OR,GR,INK,SUB='#247de0','#f57431','#0f9d7a','#1f2328','#5f666d'
 OUT=os.environ.get('OUT','figs')+'/';os.makedirs(OUT,exist_ok=True)
@@ -12,8 +13,9 @@ def clean(ax):
   for s in ax.spines:ax.spines[s].set_visible(s=='bottom');ax.spines[s].set_color('#c9ced4')
   ax.tick_params(colors=SUB,length=3,labelsize=10);ax.grid(axis='y',color='#eceff2',lw=.8);ax.set_axisbelow(True)
 def save(fig,n):fig.savefig(OUT+n,dpi=150,bbox_inches='tight',pad_inches=.12,facecolor='white');plt.close(fig);print(n,flush=True)
-h=make();z=load_plan();H,ok,_,_,_=run(h,X0,z,T=10.);t,X,U,V,I=H[:,0],H[:,1:7],H[:,7],H[:,8],H[:,9]>0
-tin=t[I][0];fv=np.isfinite(V);Vi=np.interp(t,t[fv],V[fv]);print('ok',ok,'enter',tin)
+h=make();c=start();H,ok=simulate(c,X0,T=10.)
+t,X,U,V=H[:,0],H[:,1:7],H[:,7],H[:,8];Vh=np.array([h.Vin(q) for q in X]);inside=Vh<C;tin=t[np.where(~inside)[0][-1]+1]
+fv=np.isfinite(V);Vi=np.interp(t,t[fv],V[fv]);print('ok',ok,'V0',V[0],'V の最大の増え',np.diff(V[fv]).max(),'力',abs(U).max(),'台車',abs(X[:,0]).max(),'範囲に入る',tin,'コスト',sum(float(h.l(q,w)) for q,w in zip(X,U))*.002,'仕事',(U[:-1]*np.diff(X[:,0])).sum())
 def fig01():
   s=np.arange(0,int(7/.002),25);fr=list(s)+[s[-1]]*12
   fig=plt.figure(figsize=(7.6,4.4),dpi=100);ax=fig.add_axes([.01,.02,.6,.84]);b=fig.add_axes([.70,.16,.27,.62]);W=1.25
@@ -54,8 +56,8 @@ def fig04():
     for y,c in zip(ys,(BL,OR)):ax.plot(t[:n],y[:n],color=c if len(ys)>1 else INK,lw=2)
   axs[0].set_yticks([-180,0,180,360]);axs[0].legend(axs[0].lines[:2],['下の振子','上の振子'],frameon=False,fontsize=10,loc='upper right',ncol=2);axs[2].set_xlabel('時間（秒）',color=SUB);axs[2].set_xlim(0,8);save(fig,'fig04.png')
 def fig05():
-  fig,ax=plt.subplots(figsize=(8.2,3.9));clean(ax);n=int(9/.002);ax.axvspan(tin,9,color=GR,alpha=.10,lw=0);ax.semilogy(t[:n],Vi[:n],color=GR,lw=2.4);ax.axhline(9,color=SUB,lw=1,ls=(0,(4,3)));ax.text(.05,8,'$V=9$',fontsize=11,color=INK,va='top');ax.set_xlim(0,9);ax.set_ylim(.03,250);ax.minorticks_off()
-  ax.text(tin/2,.35,'数値計算で確認',ha='center',fontsize=11.5,color=SUB);ax.text((tin+9)/2,60,'ここから先は Lean で証明',ha='center',fontsize=11.5,color=INK);ax.set_xlabel('時間（秒）',color=SUB);ax.set_ylabel('残りのコスト $V$（対数）',color=SUB);save(fig,'fig05.png')
+  fig,ax=plt.subplots(figsize=(8.2,3.9));clean(ax);n=int(8/.002);ax.axvspan(tin,8,color=GR,alpha=.10,lw=0);ax.semilogy(t[:n],Vi[:n],color=GR,lw=2.4);ax.set_xlim(0,8);ax.set_ylim(1e-9,1e3);ax.minorticks_off()
+  ax.text((tin+8)/2,20,'証明した検査の範囲の中',ha='center',fontsize=11.5,color=INK);ax.set_xlabel('時間（秒）',color=SUB);ax.set_ylabel('残りのコスト $V$（対数）',color=SUB);save(fig,'fig05.png')
 def fig06():
   a=np.linspace(-6,6,241);A,B_=np.meshgrid(a,a);Z=np.array([[h.Vin(np.array([0,np.radians(p),np.radians(q),0,0,0])) for p in a] for q in a])
   fig,ax=plt.subplots(figsize=(5.6,5.2));cs=ax.contour(A,B_,Z,levels=[1,3,9,30,100],colors=['#9fd6c6','#58b79f',GR,'#c3c9cf','#d8dde1'],linewidths=[1.2,1.2,2.6,1.1,1.1]);ax.contourf(A,B_,Z,levels=[0,9],colors=[GR],alpha=.16);ax.clabel(cs,fmt='%g',fontsize=9)

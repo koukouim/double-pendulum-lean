@@ -1,4 +1,4 @@
-# HJB の 1 本の制御則 u=clip(-(1/2R) g(x)'∇V(x), ±20)。運動方程式は線形化しない
+# 振り上げの初期値を探す非線形最適化。運動方程式は線形化しない。制御則の本体は hjb_char.py
 # V(x)= eta'P eta（直立の近く, V<9。hjb.json）/ 9+「V=9 の境界に着くまでの最小コスト」（その外側。いまの状態から数値最適化で求め、∇V は初期値制約の乗数から読む）
 import casadi as ca, numpy as np
 import json,os

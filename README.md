@@ -27,7 +27,7 @@ lake build           # 証明を検査し、使っている公理と参照経路
 - `Hjb.lean`：HJB 方程式の検証定理、LQR は特別な場合
 - `HjbStable.lean`：力に上限があるときの HJB の最小化、HJB の解によるリアプノフの安定性定理（線形化しない一般の定理）
 - `HjbData.lean`：直立の近くの `V` の証明書（自動生成）
-- `HjbRegion.lean`：二重倒立振子を 1 本の制御則で直立に保てる範囲（`sin θ` のまま扱う）
+- `HjbRegion.lean`：検査に通る制御則なら必ず直立に近づくこと（`sin θ` のまま扱う）
 - `Energy.lean`：振り上げに必要な仕事（制御の方法によらない）
 - `RegionData.lean`：受け止める範囲の証明書（自動生成）
 - `Region.lean`：非線形モデルのまま、LQR が必ず受け止める範囲
@@ -73,8 +73,9 @@ lake build           # 証明を検査し、使っている公理と参照経路
 |---|---|---|
 | 定理 1（制御則は最善） | `hjbInput_min` | `HjbStable.lean` |
 | 定理 2（安定性の一般論） | `hjb_lyapunov` | `HjbStable.lean` |
-| 補題（核心） | `HjbCert.core`、`hjb_decrease` | `HjbData.lean`、`HjbRegion.lean` |
-| 定理 3（直立の近くの保証） | `hjb_upright`、`hjb_same_tilt`、`hjb_any_tilt`、`hjb_reach` | `HjbRegion.lean` |
-| 定理 4（コストと最適性） | `hjb_upright_cost`、`hjb_exact` | `HjbRegion.lean` |
+| 定理 3（検査に通れば直立に近づく） | `passes_upright`、`passes_reach`、`hjb_same_tilt`、`hjb_any_tilt` | `HjbRegion.lean` |
+| 補題（検査に通る制御則がある） | `HjbCert.core`、`hjb_decrease`、`passes_uh` | `HjbData.lean`、`HjbRegion.lean` |
 
-記事の図と表は、`search/` の `hjb_cert.py`、`hjb_gen.py`、`hjb_swing.py`、`hjb_figs.py` で作り直せます（`casadi`、`cvxpy`、`matplotlib` が必要）。ぶら下がった状態から範囲に届くことは数値計算で、Lean では証明していません。
+記事にない関連の定理：`uh` をつないだ場合の `hjb_upright`、コストの上限 `hjb_upright_cost`、逆算したコストに対する HJB の等式 `hjb_exact`。
+
+記事の図と表は、`search/` の `hjb_cert.py`、`hjb_gen.py`、`hjb_swing.py`、`hjb_check.py`、`hjb_figs.py` で作り直せます（`casadi`、`cvxpy`、`matplotlib` が必要。`gcc` があると速くなります）。`hjb_char.py` が 1 本の制御則です（HJB の特性方程式を多重シューティングで解く）。`hjb_control.py` は、最初の初期値を探す非線形最適化です。ぶら下がった状態から範囲に届くことと、制御則が検査に通ることは数値計算で、Lean では証明していません。

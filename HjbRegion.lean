@@ -296,7 +296,7 @@ theorem sublevel_compact {c : ℝ} (hc : c < 9) : IsCompact {y | y ∈ above ∧
   · exact b (y 4) (by linarith)
   · exact b (y 5) (by linarith)
 
-/-- **定理 3（直立の近くの保証）**：`V < 9` から始めれば、線形化していない振子は、1 本の制御則だけで
+/-- **`Vh` から作った制御則 `uh` の場合**：`V < 9` から始めれば、線形化していない振子は、1 本の制御則だけで
 直立に近づく。`V` は減り続け、力は 20 N 以下、台車は中央から 0.95 m 未満にとどまる -/
 theorem hjb_upright {x : ℝ → Fin 6 → ℝ} (hx : IsSolution hjbLoop x) (h0 : x 0 ∈ above)
     (hV : Vh (x 0) < 9) :
@@ -314,7 +314,7 @@ theorem hjb_upright {x : ℝ → Fin 6 → ℝ} (hx : IsSolution hjbLoop x) (h0 
     rw [Vh_eq] at this; linarith
   simpa using HjbCert.bound_p hU
 
-/-- **定理 4 (i)**：直立に戻すまでに払うコストの合計は、最初の `V` を超えない -/
+/-- 直立に戻すまでに払うコストの合計は、最初の `V` を超えない -/
 theorem hjb_upright_cost {x : ℝ → Fin 6 → ℝ} (hx : IsSolution hjbLoop x) (h0 : x 0 ∈ above)
     (hV : Vh (x 0) < 9) {J : ℝ → ℝ} (hJ0 : J 0 = 0) (hJc : ContinuousOn J (Ici 0))
     (hJ : ∀ t, 0 < t → HasDerivAt J (stateCost (x t) + uh (x t) ^ 2) t) {T : ℝ} (hT : 0 ≤ T) :
@@ -330,7 +330,7 @@ theorem hjb_upright_cost {x : ℝ → Fin 6 → ℝ} (hx : IsSolution hjbLoop x)
     (fun y hy hy9 => hjb_decrease hy (hy9.trans_lt hV)) hx.cont hx.deriv hin hJ0 hJc hJ hT
   exact le_trans (by positivity) (Vh_ge y)
 
-/-- **振り上げとのつながり**：どんな姿勢から始めても、時刻 `s` に `V < 9` に入れば、そのあとは
+/-- どんな姿勢から始めても、時刻 `s` に `V < 9` に入れば、そのあとは
 同じ制御則のまま直立に近づく -/
 theorem hjb_reach {x : ℝ → Fin 6 → ℝ} {s : ℝ} (hx : IsSolution hjbLoop fun t => x (s + t))
     (h0 : x s ∈ above) (hV : Vh (x s) < 9) : Tendsto x atTop (𝓝 0) := by
@@ -339,7 +339,7 @@ theorem hjb_reach {x : ℝ → Fin 6 → ℝ} {s : ℝ} (hx : IsSolution hjbLoop
   refine h.congr fun t => ?_
   simp
 
-/-- **定理 4 (ii)**：`V` は、コスト `r(x) + u²`（`r ≥ stateCost`）の HJB 方程式をちょうど満たす -/
+/-- `V` は、コスト `r(x) + u²`（`r ≥ stateCost`）の HJB 方程式をちょうど満たす -/
 theorem hjb_exact {x : Fin 6 → ℝ} (hx : x ∈ above) (h : Vh x < 9) :
     ∃ r, stateCost x ≤ r ∧ Vh' x (plant x (uh x)) + (r + uh x ^ 2) = 0 ∧
       ∀ w, |w| ≤ 20 → 0 ≤ Vh' x (plant x w) + (r + w ^ 2) := by
@@ -350,6 +350,44 @@ theorem hjb_exact {x : Fin 6 → ℝ} (hx : x ∈ above) (h : Vh x < 9) :
     simp only [← plant_affine, one_mul] at hmin
     have hmin' : Vh' x (plant x (uh x)) + uh x ^ 2 ≤ Vh' x (plant x w) + w ^ 2 := hmin
     linarith
+
+/-! ## どんな制御則にも使える検査 -/
+
+/-- **検査**：制御則 `k` の力で、`Vh` が 1 秒あたり `stateCost` 以上減ること。力について 1 次の不等式 -/
+def Passes (k : (Fin 6 → ℝ) → ℝ) : Prop :=
+  ∀ y ∈ above, Vh y < 9 → Vh' y (plant y (k y)) + stateCost y ≤ 0
+
+/-- 検査に通る制御則は、実際にある（`Vh` から HJB の最小化で作った `uh`） -/
+theorem passes_uh : Passes uh := fun y hy h => by
+  have h1 := hjb_decrease hy h
+  have h2 : Vh' y (plant y (uh y)) + (stateCost y + uh y ^ 2) ≤ 0 := h1
+  linarith [sq_nonneg (uh y)]
+
+/-- **定理 3（検査に通れば、必ず直立に近づく）**：制御則 `k` の作り方は問わない。検査に通り、
+`Vh < 9` から始まれば、線形化していない振子は範囲から出ず、直立に近づく -/
+theorem passes_upright {k : (Fin 6 → ℝ) → ℝ} (hk : Passes k) {x : ℝ → Fin 6 → ℝ}
+    (hx : IsSolution (fun y => plant y (k y)) x) (h0 : x 0 ∈ above) (hV : Vh (x 0) < 9) :
+    (∀ t, 0 ≤ t → x t ∈ above ∧ Vh (x t) ≤ Vh (x 0) ∧ |x t 0| < 19 / 20) ∧
+      Tendsto x atTop (𝓝 0) := by
+  have hq : Continuous stateCost := by unfold stateCost; fun_prop
+  obtain ⟨hin, -, hlim⟩ := hjb_lyapunov (c := 9) (q := stateCost) above_open
+    (fun y _ => hasFDerivAt_Vh y) Vh_zero (fun y hy h => Vh_pos hy h) hq.continuousOn
+    (by simp [stateCost]) (fun y hy h => stateCost_pos hy h)
+    (fun y hy hy9 => by linarith [hk y hy hy9])
+    (sublevel_compact hV) hx.cont hx.deriv h0 hV
+  refine ⟨fun t ht => ⟨(hin t ht).1, (hin t ht).2, ?_⟩, hlim⟩
+  have hU : HjbCert.U (x t 0) (sin (x t 1)) (sin (x t 2)) (x t 3) (x t 4) (x t 5) < 9000 := by
+    have := (hin t ht).2.trans_lt hV
+    rw [Vh_eq] at this; linarith
+  simpa using HjbCert.bound_p hU
+
+/-- **振り上げとのつながり**：どんな姿勢から始めても、時刻 `s` に範囲へ入れば、同じ制御則のまま直立に近づく -/
+theorem passes_reach {k : (Fin 6 → ℝ) → ℝ} (hk : Passes k) {x : ℝ → Fin 6 → ℝ} {s : ℝ}
+    (hx : IsSolution (fun y => plant y (k y)) fun t => x (s + t)) (h0 : x s ∈ above)
+    (hV : Vh (x s) < 9) : Tendsto x atTop (𝓝 0) := by
+  have h := (passes_upright hk hx (by simpa using h0) (by simpa using hV)).2.comp
+    (tendsto_atTop_add_const_right atTop (-s) tendsto_id)
+  exact h.congr fun t => by simp
 
 /-- **範囲の大きさ (i)**：2 本が同じ角度に 3° 以内で静止 -/
 theorem hjb_same_tilt {θ : ℝ} (h : |θ| ≤ 3 * π / 180) : Vh ![0, θ, θ, 0, 0, 0] < 9 := by

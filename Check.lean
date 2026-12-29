@@ -85,3 +85,6 @@ import HjbRegion
 #print axioms Pendulum.hjb_reach
 #print axioms Pendulum.hjb_same_tilt
 #print axioms Pendulum.hjb_any_tilt
+#print axioms Pendulum.passes_uh
+#print axioms Pendulum.passes_upright
+#print axioms Pendulum.passes_reach
