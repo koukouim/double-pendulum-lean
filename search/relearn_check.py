@@ -16,11 +16,11 @@ def new(a):  # 候補の角 32 通りと、内側の乱数 32 通り。20 ms 保
   seed,n,phis=a;r=np.random.default_rng(seed);R=[]
   for i,y in enumerate(pts(r,n,PN,CN)):
     u=law(phis[i%len(phis)],y);v=V(PN,y);g=dV(PN,y);ps=np.vstack([CORN,rnd(r,32)]);m0=max((g@field(y,u,p)+QC(y))/v for p in ps);w=-np.inf;e=0
-    for p in ps[::8]:
+    for p in ps:
       x=y
       for k in range(5):x=rk(x,u,p,.004);w=max(w,(dV(PN,x)@field(x,u,p)+QC(x))/v)
       e=max(e,V(PN,x)/v)
-    R.append([m0,w,e,abs(u)])
+    R.append([m0,w,e,abs(u),m0*v,w*v,v])
   return R
 def old(a):
   seed,n,c=a;r=np.random.default_rng(seed);R=[];p=np.array([1,.4,.5,c,c])
@@ -32,3 +32,4 @@ if __name__=='__main__':
     for c in(0,.01,.05):R=np.array(sum(P.map(old,[(s,n//8,c) for s in range(8)]),[]));print('古い検査 抵抗',c,'落ちた点',(R[:,0]>0).sum(),'/',len(R),'Vh が増えた点',(R[:,1]>0).sum(),flush=True)
     R=np.array(sum(P.map(new,[(s,n//8,phis) for s in range(8)]),[]))
   print('新しい検査: 点',len(R),'使った推定値',len(phis),'解けず',np.isnan(R[:,3]).sum(),'落ちた点',(R[:,0]>0).sum(),'最大',np.nanmax(R[:,0]),'20 ms の途中で外れた点',(R[:,1]>0).sum(),'20 ms 後の Vn/最初',R[:,2].max(),'力',np.nanmax(R[:,3]))
+  print('検査の左辺の最大（Vn で割らない）',R[:,4].max(),'保持中に外れた点の (左辺/Vn, 左辺, Vn)',R[R[:,1]>0][:,[1,5,6]].tolist(),'保持中の 2 番目',np.sort(R[:,1])[-3:])

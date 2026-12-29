@@ -57,7 +57,7 @@ def region2(rows):
 def fig05():
   r1=candidates(FA['Y'],FA['U']);k=round(WIN['sure']/DT);r2=candidates(WIN['Y'][:k+1],WIN['U'][:k]);fig,ax=plt.subplots(figsize=(5.6,5.2));ax.add_patch(Rectangle((.04,.04),.02,.02,fc=GR,alpha=.13,lw=0));ax.text(.0403,.0596,'保証の対象',fontsize=10.5,color=INK,va='top')
   for rows,co,al in(([r1],'#b5d3f5',1),([r1,r2],BL,.75)):q=region2(rows);ax.fill(*q.T,color=co,alpha=al,lw=0);print(q.min(0),q.max(0))
-  ax.plot(.05,.05,'o',ms=9,color='white',mec=INK,mew=1.5);ax.annotate('本当の値',(.05,.05),(.0555,.0445),fontsize=10.5,color=INK,arrowprops=dict(arrowstyle='-',color=SUB,lw=1));ax.set_xlim(.037,.063);ax.set_ylim(.037,.063);ax.set_aspect('equal');ax.set_xticks([.04,.05,.06]);ax.set_yticks([.04,.05,.06]);ax.tick_params(colors=SUB,length=3)
+  ax.plot(.05,.05,'o',ms=9,color='white',mec=INK,mew=1.5);ax.annotate('本当の値',(.05,.05),(.0555,.0445),fontsize=10.5,color=INK,arrowprops=dict(arrowstyle='-',color=SUB,lw=1));e=WIN['phi'];ax.plot(e[3],e[4],'D',ms=7,color=OR,mec='white',mew=1);ax.annotate('推定値',(e[3],e[4]),(.0535,.0572),fontsize=10.5,color=INK,arrowprops=dict(arrowstyle='-',color=SUB,lw=1));ax.set_xlim(.037,.063);ax.set_ylim(.037,.063);ax.set_aspect('equal');ax.set_xticks([.04,.05,.06]);ax.set_yticks([.04,.05,.06]);ax.tick_params(colors=SUB,length=3)
   for s in ax.spines.values():s.set_color('#c9ced4')
   ax.set_xlabel('下のヒンジの抵抗 $c_1$',color=SUB);ax.set_ylabel('上のヒンジの抵抗 $c_2$',color=SUB);save(fig,'fig05.png')
 def fig06():

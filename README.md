@@ -98,4 +98,4 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 補題（どの候補でも通る制御則） | `Cert.core`、`passes_wn` | `RelearnData.lean`、`RelearnRegion.lean` |
 | 定理 7（学び直したあとの保証） | `safe_relearn`、`exists_law` | `Relearn.lean` |
 
-証明書は `search/relearn_cert.py 6`、`search/relearn_gen.py` で作ります。制御則は `hjb_par.py`（5 個の値を入力にした HJB の制御則）、学習は `relearn_learn.py`、全体のシミュレーションは `relearn_demo.py` と `relearn_stats.py`、検査のテストは `relearn_check.py`、図は `relearn_figs.py` です。学び直しや振り上げが成功すること、作り直した制御則が検査に通ること、測定値から求めた区間が本当の値を含むことは、数値計算で、Lean では証明していません。
+証明書は `search/relearn_cert.py 6`、`search/relearn_gen.py` で作ります。制御則は `hjb_par.py`（5 個の値を入力にした HJB の制御則）、学習は `relearn_learn.py`、全体のシミュレーションは `relearn_demo.py` と `relearn_stats.py`、検査のテストは `relearn_check.py`、収支の式の比較は `relearn_ident.py`、図は `relearn_figs.py` です。学び直しや振り上げが成功すること、作り直した制御則が検査に通ること、測定値から求めた区間が本当の値を含むことは、数値計算で、Lean では証明していません。
