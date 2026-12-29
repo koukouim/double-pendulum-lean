@@ -8,4 +8,4 @@ rev = "daf38dc2e75627d77419ee635b040247f17d8f89"
 
 [[lean_lib]]
 name = "DoublePendulum"
-roots = ["Lyapunov", "Theory", "Separation", "Data", "RobustData", "Linear", "Safety", "Robust", "Nonlinear", "Jacobian", "AdaptiveData", "AdaptiveBasic", "Adaptive", "Tube", "AdaptiveMain", "AdaptiveExample", "Hjb", "HjbStable", "Energy", "RegionData", "Region", "HjbData", "HjbRegion", "Handoff", "Check", "Trace"]
+roots = ["Lyapunov", "Theory", "Separation", "Data", "RobustData", "Linear", "Safety", "Robust", "Nonlinear", "Jacobian", "AdaptiveData", "AdaptiveBasic", "Adaptive", "Tube", "AdaptiveMain", "AdaptiveExample", "Hjb", "HjbStable", "Energy", "RegionData", "Region", "HjbData", "HjbRegion", "Damper", "RelearnData", "RelearnRegion", "Relearn", "Handoff", "Check", "Trace"]

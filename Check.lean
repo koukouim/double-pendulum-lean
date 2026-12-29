@@ -5,6 +5,7 @@ import AdaptiveExample
 import Hjb
 import Handoff
 import HjbRegion
+import Relearn
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -88,3 +89,29 @@ import HjbRegion
 #print axioms Pendulum.passes_uh
 #print axioms Pendulum.passes_upright
 #print axioms Pendulum.passes_reach
+
+/-! ## ヒンジに抵抗が加わった振子と、学び直し -/
+
+#print axioms Damper.eom_iff_ratios
+#print axioms Damper.before_is_plant
+#print axioms Damper.swingup_work
+#print axioms Damper.lost_nonneg
+#print axioms Damper.eom_existsUnique
+#print axioms Damper.oldPasses_before
+#print axioms Damper.bad_increase
+#print axioms Damper.old_check_fails
+#print axioms Damper.no_old_law
+#print axioms Damper.after_cand
+#print axioms Damper.Cert.core
+#print axioms Damper.passes_wn
+#print axioms Damper.new_upright
+#print axioms Damper.new_same_tilt
+#print axioms Damper.new_any_tilt
+#print axioms Damper.balance_cart
+#print axioms Damper.balance_lower
+#print axioms Damper.balance_upper
+#print axioms Damper.balances_linear
+#print axioms Damper.Row.true_kept
+#print axioms Damper.remaining_antitone
+#print axioms Damper.safe_relearn
+#print axioms Damper.exists_law
