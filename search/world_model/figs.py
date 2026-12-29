@@ -23,10 +23,10 @@ def raw(x,n):return cv2.resize((render(x[None].float())[0].permute(1,2,0).numpy(
 def gif(fr,name,ms):
   q=[f.quantize(64,method=2,dither=0) for f in fr];q[0].save(O+name,save_all=True,append_images=q[1:],duration=ms,loop=0,optimize=False)
 def fig1():
-  A,B=runx('mix1',2.5,1.5,125),runx('mix3',2.5,1.5,125);n=300;fr=[]
+  A,B=runx('mix1_90',2.5,1.5,125),runx('mix3',2.5,1.5,125);n=300;fr=[]
   fell=next((i for i in range(125) if A[i,1:3].abs().max()>.8),None);print('one-picture falls at',fell*.04,'three max tilt',B[:,1:3].abs().max().item()*57.3)
   for t in range(0,125,2):
-    im=Image.new('RGB',(2*n+10,n+34),'white');d=ImageDraw.Draw(im);d.text((8,5),'画像 1 枚で決める',font=F,fill=(40,40,40));d.text((n+18,5),'画像 3 枚で決める',font=F,fill=(40,40,40));k=min(t,fell+12);im.paste(Image.fromarray(pic(A[k],n)),(0,34));im.paste(Image.fromarray(pic(B[t],n)),(n+10,34));d.text((8,n+10),f'{t*.04:.1f} 秒'+('　倒れた' if t>=fell else ''),font=FS,fill=(60,60,60));fr.append(im)
+    im=Image.new('RGB',(2*n+10,n+34),'white');d=ImageDraw.Draw(im);d.text((8,5),'画像 1 枚で決める',font=F,fill=(40,40,40));d.text((n+18,5),'画像 3 枚で決める',font=F,fill=(40,40,40));k=min(t,fell+5);im.paste(Image.fromarray(pic(A[k],n)),(0,34));im.paste(Image.fromarray(pic(B[t],n)),(n+10,34));d.text((8,n+10),f'{t*.04:.1f} 秒'+('　倒れた' if t>=fell else ''),font=FS,fill=(60,60,60));fr.append(im)
   gif(fr,'fig01.gif',80)
 def fig2():
   f,a=plt.subplots(figsize=(9,3.9));a.set(xlim=(0,100),ylim=(0,44));a.axis('off')
@@ -37,7 +37,7 @@ def fig2():
   box(53,4,17,11,'制御器\n力を決める',OR,'#fdf3e7');ar((61.5,24),(61.5,15));ar((70,9.5),(88.5,24),OR,cs='angle,angleA=0,angleB=90');a.text(90,17,'力',color=OR);ar((53,9.5),(9.5,24),OR,cs='angle,angleA=180,angleB=90');a.text(30,11.2,'台車を押す（40 ミリ秒ごと）',ha='center',color=OR,fontsize=10.5)
   f.savefig(O+'fig02.png',bbox_inches='tight');plt.close()
 def fig3():
-  one=[1.0,.999,.995,.045,.105,.045];three=[1.0,.999,.997,.992,.996,.986];L=['台車の\n位置','下の棒の\n角度','上の棒の\n角度','台車の\n速度','下の棒の\n角速度','上の棒の\n角速度']
+  one=[1.0,.999,.996,.046,.109,.042];three=[1.0,.999,.997,.992,.996,.986];L=['台車の\n位置','下の棒の\n角度','上の棒の\n角度','台車の\n速度','下の棒の\n角速度','上の棒の\n角速度']
   f,a=plt.subplots(figsize=(8.6,3.7));x=np.arange(6);w=.36;b1=a.bar(x-w/2,one,w,color=OR,label='画像 1 枚');b3=a.bar(x+w/2,three,w,color=BL,label='画像 3 枚')
   for b in(b1,b3):a.bar_label(b,fmt='%.2f',fontsize=10,padding=2)
   a.set_xticks(x,L);a.set_ylabel('読み出しの正確さ（R²）');a.set_ylim(0,1.12);a.axvline(2.5,color='#bbb',lw=1,ls=':');a.legend(frameon=False,loc='upper center',bbox_to_anchor=(.5,1.16),ncol=2);f.savefig(O+'fig03.png',bbox_inches='tight');plt.close()
@@ -55,7 +55,7 @@ def fig5():
   f.tight_layout();f.savefig(O+'fig05.png',bbox_inches='tight');plt.close()
 def fig6():
   f,a=plt.subplots(figsize=(8.2,3.5));p=re.compile(r'round (\d+): .*mean ([\d.]+)s')
-  for n,c,s in(('mix1',OR,'画像 1 枚'),('mix3',BL,'画像 3 枚')):
+  for n,c,s in(('mix1_90',OR,'画像 1 枚'),('mix3',BL,'画像 3 枚')):
     q=[(int(m[1])+1,float(m[2])) for m in map(p.search,open(f'loop_{n}.log')) if m][:12];print(n,q);a.plot(*zip(*q),'o-',color=c,lw=2,ms=5);a.text(q[-1][0]+.25,q[-1][1],s,color=c,va='center')
   a.axhline(4,color='#999',ls=':',lw=1);a.text(1,3.82,'試した時間の上限（4 秒）',fontsize=10,color='#666',va='top');a.set(xlabel='練習と学び直しの周回',ylim=(0,4.25),xlim=(.6,14));a.set_ylabel('倒れるまでの時間（平均、秒）');a.set_xticks(range(1,13));f.savefig(O+'fig06.png',bbox_inches='tight');plt.close()
 def fig7():

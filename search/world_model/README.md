@@ -9,8 +9,9 @@ Lean の証明（`Picture.lean`、`Sampled.lean`）とは独立した、数値�
 | 順番 | コマンド | 内容 |
 |---|---|---|
 | 1 | `bash run.sh` | 3 つの世界モデルの学習（GPU で 30 分、90 分、30 分）と評価 |
+| 1b | `python train.py mix1_90 --minutes 90 --k 1 --c 32 --h 512 --batch 96 --near 0.5`、`python check.py mix1_90` | 画像 1 枚のモデルを、3 枚のモデル（`mix3`）と同じ 90 分学習し直す。図 3 と 4.3 節はこのモデルの結果 |
 | 2 | `python loop.py near3 12 > loop.log` | 4.2 節：想像の中の練習と学び直し |
-| 3 | `python loop.py mix3 14 > loop_mix3.log`、`python loop.py mix1 12 > loop_mix1.log` | 4.3 節：3 枚と 1 枚の比較（`mix3` は 11 周で止めた） |
+| 3 | `python loop.py mix3 14 > loop_mix3.log`、`python loop.py mix1_90 12 > loop_mix1_90.log` | 4.3 節：3 枚と 1 枚の比較（`mix3` は 11 周で止めた） |
 | 4 | `python verify.py near3`、`python cmp.py`、`python where.py` | 新しい姿勢での検証 |
 | 5 | `python swing.py mix3 16 80 1` | 5 章：振り上げ（近さを潜在空間で測る。改善が止まったので 13 周で止めた） |
 | 6 | `python swing2.py mix3 20 80 2 0 swing_mix3_80.pt` | 近さを、画像の中の色ごとの中心位置で測る |
