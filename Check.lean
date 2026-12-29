@@ -4,6 +4,7 @@ import Robust
 import AdaptiveExample
 import Hjb
 import Handoff
+import HjbRegion
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -69,3 +70,18 @@ import Handoff
 #print axioms Pendulum.any_tilt_mem
 #print axioms Pendulum.safe_handoff
 #print axioms Pendulum.handoff_by_estimate
+
+/-! ## HJB の 1 本の制御則（線形化しない） -/
+
+#print axioms Control.hjbInput_min
+#print axioms Control.hjb_lyapunov
+#print axioms Control.hjb_cost_le
+#print axioms Pendulum.HjbCert.core
+#print axioms Pendulum.plant_affine
+#print axioms Pendulum.hjb_decrease
+#print axioms Pendulum.hjb_exact
+#print axioms Pendulum.hjb_upright
+#print axioms Pendulum.hjb_upright_cost
+#print axioms Pendulum.hjb_reach
+#print axioms Pendulum.hjb_same_tilt
+#print axioms Pendulum.hjb_any_tilt

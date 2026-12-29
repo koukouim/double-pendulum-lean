@@ -62,7 +62,7 @@ noncomputable def hanging (p : ℝ) : Fin 6 → ℝ := ![p, π, π, 0, 0, 0]
 /-- 静止して直立した状態 -/
 def upright (p : ℝ) : Fin 6 → ℝ := ![p, 0, 0, 0, 0, 0]
 
-/-- **定理 3 (i)**：静止して垂れ下がった状態から、静止して直立するまでに、力がする仕事 `W` は
+/-- **必要な仕事**：静止して垂れ下がった状態から、静止して直立するまでに、力がする仕事 `W` は
 ちょうど 5.88 J。入力 `u` は何でもよく、途中で値が飛んでもよい -/
 theorem swingup_work {x : ℝ → Fin 6 → ℝ} {u W : ℝ → ℝ} {T p q : ℝ} (hT : 0 ≤ T)
     (hc : ContinuousOn x (Icc 0 T)) (hcW : ContinuousOn W (Icc 0 T))
@@ -80,7 +80,7 @@ theorem swingup_work {x : ℝ → Fin 6 → ℝ} {u W : ℝ → ℝ} {T p q : �
   simp only [Pi.sub_apply, e0, e1, hW0] at key
   linarith
 
-/-- **定理 3 (ii)**：力の大きさが `F` 以下なら、台車が動く距離の合計 `S` は `5.88 / F` 以上 -/
+/-- **動く距離の下限**：力の大きさが `F` 以下なら、台車が動く距離の合計 `S` は `5.88 / F` 以上 -/
 theorem swingup_travel {x : ℝ → Fin 6 → ℝ} {u W S : ℝ → ℝ} {T p q F : ℝ} (hT : 0 ≤ T) (hF : 0 < F)
     (hc : ContinuousOn x (Icc 0 T)) (hcW : ContinuousOn W (Icc 0 T)) (hcS : ContinuousOn S (Icc 0 T))
     (hx : ∀ t ∈ Ico 0 T, HasDerivWithinAt x (plant (x t) (u t)) (Ici t) t)

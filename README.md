@@ -25,10 +25,13 @@ lake build           # 証明を検査し、使っている公理と参照経路
 - `AdaptiveMain.lean` / `AdaptiveExample.lean`：全体の定理と、±15 % の誤差がある具体例
 - `AdaptiveBasic.lean` / `AdaptiveData.lean`：補題と、証明書（自動生成）
 - `Hjb.lean`：HJB 方程式の検証定理、LQR は特別な場合
+- `HjbStable.lean`：力に上限があるときの HJB の最小化、HJB の解によるリアプノフの安定性定理（線形化しない一般の定理）
+- `HjbData.lean`：直立の近くの `V` の証明書（自動生成）
+- `HjbRegion.lean`：二重倒立振子を 1 本の制御則で直立に保てる範囲（`sin θ` のまま扱う）
 - `Energy.lean`：振り上げに必要な仕事（制御の方法によらない）
 - `RegionData.lean`：受け止める範囲の証明書（自動生成）
 - `Region.lean`：非線形モデルのまま、LQR が必ず受け止める範囲
-- `Handoff.lean`：振り上げから LQR への切り替え
+- `Handoff.lean`：LQR への切り替え（第 5 回で使う）
 - `Check.lean`：公理の一覧、`Trace.lean`：参照経路をたどる `#path` コマンド
 - `search/`：ゲインと証明書を探した Python（証明の正しさには関係しない）。`search/run.sh` で作り直せる
 
@@ -63,3 +66,15 @@ lake build           # 証明を検査し、使っている公理と参照経路
 ## 証明の範囲
 
 証明しているのは、摩擦・遅延・入力の上限・センサの故障を含まない**モデル**の性質です。実機の安全を保証するものではありません。`Region.lean` と `Handoff.lean` は、入力を連続的に変える非線形モデルについての定理です。それ以外の非線形モデルの安定性は直立点の近くに限り、台車の移動範囲とモータの力のずれは線形モデルについての定理です。`Adaptive` で始まるファイルと `Tube.lean` は、20 ミリ秒ごとに制御する離散時間の線形モデルについての定理で、センサの雑音は含みません。
+
+## 記事の定理との対応：HJB の 1 本の制御則による振り上げ
+
+| 記事の定理 | Lean の定理 | ファイル |
+|---|---|---|
+| 定理 1（制御則は最善） | `hjbInput_min` | `HjbStable.lean` |
+| 定理 2（安定性の一般論） | `hjb_lyapunov` | `HjbStable.lean` |
+| 補題（核心） | `HjbCert.core`、`hjb_decrease` | `HjbData.lean`、`HjbRegion.lean` |
+| 定理 3（直立の近くの保証） | `hjb_upright`、`hjb_same_tilt`、`hjb_any_tilt`、`hjb_reach` | `HjbRegion.lean` |
+| 定理 4（コストと最適性） | `hjb_upright_cost`、`hjb_exact` | `HjbRegion.lean` |
+
+記事の図と表は、`search/` の `hjb_cert.py`、`hjb_gen.py`、`hjb_swing.py`、`hjb_figs.py` で作り直せます（`casadi`、`cvxpy`、`matplotlib` が必要）。ぶら下がった状態から範囲に届くことは数値計算で、Lean では証明していません。
