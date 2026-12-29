@@ -4,6 +4,7 @@ import Robust
 import AdaptiveExample
 import Hjb
 import Handoff
+import HjbRegion
 import Relearn
 import Picture
 import Sampled
@@ -73,20 +74,41 @@ import Sampled
 #print axioms Pendulum.safe_handoff
 #print axioms Pendulum.handoff_by_estimate
 
-/-! ## ヒンジに抵抗が加わった振子の学び直し -/
+/-! ## HJB の 1 本の制御則（線形化しない） -/
+
+#print axioms Control.hjbInput_min
+#print axioms Control.hjb_lyapunov
+#print axioms Control.hjb_cost_le
+#print axioms Pendulum.HjbCert.core
+#print axioms Pendulum.plant_affine
+#print axioms Pendulum.hjb_decrease
+#print axioms Pendulum.hjb_exact
+#print axioms Pendulum.hjb_upright
+#print axioms Pendulum.hjb_upright_cost
+#print axioms Pendulum.hjb_reach
+#print axioms Pendulum.hjb_same_tilt
+#print axioms Pendulum.hjb_any_tilt
+#print axioms Pendulum.passes_uh
+#print axioms Pendulum.passes_upright
+#print axioms Pendulum.passes_reach
+
+/-! ## ヒンジに抵抗が加わった振子と、学び直し -/
 
 #print axioms Damper.eom_iff_ratios
 #print axioms Damper.before_is_plant
 #print axioms Damper.swingup_work
 #print axioms Damper.lost_nonneg
-#print axioms Damper.Data.core_old
-#print axioms Damper.old_guarantee_breaks
+#print axioms Damper.eom_existsUnique
+#print axioms Damper.oldPasses_before
+#print axioms Damper.bad_increase
+#print axioms Damper.old_check_fails
+#print axioms Damper.no_old_law
 #print axioms Damper.after_cand
-#print axioms Damper.Data.core
-#print axioms Damper.new_catch
+#print axioms Damper.Cert.core
+#print axioms Damper.passes_wn
 #print axioms Damper.new_upright
-#print axioms Damper.same_tilt_mem
-#print axioms Damper.any_tilt_mem
+#print axioms Damper.new_same_tilt
+#print axioms Damper.new_any_tilt
 #print axioms Damper.balance_cart
 #print axioms Damper.balance_lower
 #print axioms Damper.balance_upper
@@ -94,6 +116,7 @@ import Sampled
 #print axioms Damper.Row.true_kept
 #print axioms Damper.remaining_antitone
 #print axioms Damper.safe_relearn
+#print axioms Damper.exists_law
 
 /-! ## 1 枚の画像だけでは立てられない -/
 

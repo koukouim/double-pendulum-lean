@@ -1,6 +1,6 @@
-import Damper
+import RelearnRegion
 
-/-! # 失敗から学ぶ：ありえない候補だけを消す。そして、2 つの検査を通してから引き継ぐ -/
+/-! # 失敗から学ぶ：ありえない候補だけを消す。残った候補で、同じ制御則を作り直す -/
 
 open Matrix Set Real Filter Topology Control Pendulum
 
@@ -162,28 +162,29 @@ theorem balances_linear {φ : Par} {x : ℝ → Fin 6 → ℝ} {z : ℝ → Fin 
   simp only [momCart, momLower, momUpper] at b1 b2 b3
   refine ⟨?_, ?_, ?_⟩ <;> simp [Par.vec, Fin.sum_univ_succ] <;> linarith
 
-/-! ## 2 つの検査と引き継ぎ -/
+/-! ## 学び直したあとの保証 -/
 
-/-- **定理 6（引き継ぎは失敗しない）**：何回失敗したあとでもよい。
-検査 1：残った候補が、すべて保証の対象 `Cand` に入っている。
-検査 2：切り替える時刻 `s` に `WN < 1000` である。
-データ `D` のどの式も本当の値 `φ` を消していなければ、切り替えたあとは、ずっと力は 20 N 未満、
-台車は 0.9 m 未満で、振子は直立に近づく -/
-theorem safe_relearn {φ : Par} {D : Set Row} {x : ℝ → Fin 6 → ℝ} {z : ℝ → Fin 3 → ℝ} {s : ℝ}
-    (htrue : φ ∈ Remaining D) (check₁ : ∀ ψ ∈ Remaining D, Cand ψ) (check₂ : WN (x s) < 1000)
-    (hafter : Motion φ (fun t => x (s + t)) (fun t => -(toR KN *ᵥ x (s + t)) 0) z) :
-    (∀ t, s ≤ t → WN (x t) < 1000 ∧ |(toR KN *ᵥ x t) 0| < 20 ∧ |x t 0| < 9 / 10) ∧
+/-- **定理 7（学び直したあとの保証）**：何回失敗したあとでもよい。
+(1) 本当の値 `φ` は、どの式でも消されていない（定理 4 と定理 5）。
+(2) 作り直した制御則 `k` は、残った候補のどれが本当でも、新しい検査に通る。
+(3) 時刻 `s` に、2 本とも水平より上で `Vn < 6` である。
+このとき、同じ制御則のまま、振子は `Vn < 6` の範囲から出ず、直立に近づく -/
+theorem safe_relearn {φ : Par} {D : Set Row} {k : (Fin 6 → ℝ) → ℝ} {x : ℝ → Fin 6 → ℝ}
+    {z : ℝ → Fin 3 → ℝ} {s : ℝ} (hp : φ.Pos) (htrue : φ ∈ Remaining D)
+    (hk : ∀ ψ ∈ Remaining D, NewPasses ψ k)
+    (hx : Loop φ k (fun t => x (s + t)) (fun t => z (s + t))) (h0 : x s ∈ above)
+    (hV : Vn (x s) < 6) :
+    (∀ t, s ≤ t → x t ∈ above ∧ Vn (x t) ≤ Vn (x s) ∧ |x t 0| < 19 / 20) ∧
       Tendsto x atTop (𝓝 0) := by
-  have hφ := check₁ φ htrue
-  have h0 : WN (x (s + 0)) < 1000 := by simpa using check₂
+  have h := new_upright hp (hk φ htrue) hx (by simpa using h0) (by simpa using hV)
   refine ⟨fun t ht => ?_, ?_⟩
-  · have h := new_catch hφ hafter h0 (t - s) (by linarith)
-    simp only [add_sub_cancel] at h
-    refine ⟨h.1.trans_lt ?_, h.2⟩
-    have h2 : exp (-(1 / 10) * (t - s)) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-    nlinarith [WN_nonneg (x (s + 0))]
-  · have h := (new_upright hφ hafter h0).comp (tendsto_atTop_add_const_right atTop (-s) tendsto_id)
-    refine h.congr fun t => ?_
+  · have := h.1 (t - s) (by linarith)
+    simpa using this
+  · refine (h.2.comp (tendsto_atTop_add_const_right atTop (-s) tendsto_id)).congr fun t => ?_
     simp
+
+/-- 残った候補がすべて `Cand` に入っていれば、(2) の条件を満たす制御則が実際にある -/
+theorem exists_law {D : Set Row} (h : ∀ ψ ∈ Remaining D, Cand ψ) :
+    ∃ k, ∀ ψ ∈ Remaining D, NewPasses ψ k := ⟨wn, fun ψ hψ => passes_wn (h ψ hψ)⟩
 
 end Damper

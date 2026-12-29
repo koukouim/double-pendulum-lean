@@ -1,53 +1,43 @@
-# 第 5 回：抵抗が加わった振子の，失敗 -> 学習 -> 計画し直し -> 2 つの検査 -> 引き継ぎ（全体のシミュレーション）
-import json,sys,time
-from damper_learn import *
-PN=np.array(json.load(open('damper.json'))['new']['P'],float);KN=np.array([3,-541,615,8,-12,77.])
-CAND=[([1,0,0,0,0],.99,1.01),([0,1,0,0,0],.392,.408),([0,-.51,1,0,0],-9,0),([0,-.49,1,0,0],0,9),([0,0,0,1,0],.038,.062),([0,0,0,0,1],.038,.062)]
-SIGN=np.array([[int(b) for b in f'{i:06b}'] for i in range(64)])*2-1
-ETA=np.sqrt(max((s*NB)@PN@(s*NB) for s in SIGN));LINE=(np.sqrt(1000)-ETA)**2   # 測定誤差の分だけ検査の線を下げる（第 4 回の定理 6 と同じ考え方）
-BND=[(.2,3),(.05,2),(.02,1.5),(0,1),(0,1)]
-def bound(A,b,v):
-  """max v·phi を解く。使う式を少しずつ足す（最後に全部の式を満たすことを確かめるので，結果は全部を使った場合と同じ）"""
-  idx=set(range(0,len(b),max(1,len(b)//150)))
-  for _ in range(60):
-    i=np.array(sorted(idx));r=linprog(-np.array(v,float),A_ub=A[i],b_ub=b[i],bounds=BND,method='highs')
-    if r.status!=0:return np.nan
-    g=A@r.x-b;w=np.argsort(-g)[:25];w=w[g[w]>1e-9]
-    if len(w)==0:return -r.fun
-    idx|=set(w.tolist())
-  return np.nan
-def check1(rows):
-  A=np.concatenate([r[0] for r in rows]);b=np.concatenate([r[1] for r in rows]);n=np.linalg.norm(A*np.array([1,.4,.2,.05,.05]),axis=1);k=n>1e-9;A,b=A[k]/n[k,None],b[k]/n[k]
-  L=np.array([(-bound(A,b,-np.array(c[0],float)),bound(A,b,c[0])) for c in CAND]);return all(lo>=c[1] and hi<=c[2] for (lo,hi),c in zip(L,CAND)),L
-def attempt(X,U,Ks,K,q,rng,d0,old,handoff=True,T=9.,sub=10):
-  x=np.zeros((6,1));x[1:3]=np.pi+np.radians(d0);Y=[];V=[];H=[];on=None;ok=True;N=len(U);L=None;log=[];wait=0
-  for k in range(round(T/DT)):
-    y=x[:,0]+NB*rng.uniform(-1,1,6);Y.append(y)
-    if handoff and on is None and k>=wait and y@PN@y<LINE:
-      c,L=check1(old+[candidates(np.array(Y),np.array(V))]);log.append((k*DT,bool(c)))
-      wait=k+10   # 検査1 に落ちたら 0.2 秒後にもう一度
-      if c:on=k*DT
-    u=(U[k]-Ks[k]@(y-X[:,k]) if k<N else -K@y);u=float(np.clip(u,-20,20))
-    for _ in range(sub):
-      if on is not None:u=float(np.clip(-KN@(x[:,0] if handoff=='ideal' else y),-20,20))
-      H.append(np.r_[x[:,0],u]);x=step(x,u,q,DT/sub)
-    V.append(u)
-    if abs(x[0,0])>1 or abs(x[3:]).max()>60:ok=False;Y.append(x[:,0]+NB*rng.uniform(-1,1,6));break
-  else:Y.append(x[:,0]+NB*rng.uniform(-1,1,6))
-  return dict(ok=bool(ok and abs(x[1:3]).max()<.1),Y=np.array(Y),V=np.array(V),H=np.array(H),on=on,L=L,log=log)
-def story(c,seed,verbose=False,mode=True):
-  D=np.load('swingup.npz');X,U=D['X2'],D['U2'];q=NOM.copy();q[5],q[6]=c;rng=np.random.default_rng(seed);est=NOM.copy();data=[];rows=[];out=[]
-  for t in range(6):
-    Ks,K=gains(est,X,U);o=attempt(X,U,Ks,K,q,rng,rng.uniform(-1,1,(2,1)),rows,handoff=mode if t else False);o['est']=est.copy();o['plan']=(X,U);out.append(o)
-    if o['on'] is not None:break
-    # 立っても検査 1 を通らなければ保証はない。最初の 4 秒のデータを足して，もう一度振り上げる
-    n=min(len(o['V']),200);data.append((o['Y'][:n],o['V'][:n]));rows.append(candidates(o['Y'][:n+1],o['V'][:n]));est=fit5(data,est);o['after']=check1(rows)
-    z=plan(est,X,U)
-    if z is None:break
-    X,U=z
+# 抵抗が加わった振子の、失敗 -> 学習 -> 同じ作り方で制御則を作り直す -> もう一度。全体のシミュレーション
+import sys,time,itertools
+from relearn_learn import *
+D_=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'relearn.json')));PN=np.array(D_['P'],float)/1000;CN=float(D_['C']);AFTER=np.array([1,.4,.5,.05,.05])
+CLO,CHI=np.array([.995,.394,.196,.04,.04]),np.array([1.005,.406,.204,.06,.06])   # 保証の対象 Cand（ρ, μ, μν, c1, c2）
+eta=lambda y:np.r_[y[0],np.sin(y[1:3]),y[3:]]
+def Vn(y):return eta(y)@PN@eta(y)
+ERR=np.sqrt(max((s*NB)@PN@(s*NB) for s in np.array(list(itertools.product((-1,1),repeat=6)))));LINE=(np.sqrt(CN)-ERR)**2   # 測定値で LINE 未満なら、本当の状態で Vn<6
+v5=lambda p:np.array([p[0],p[1],p[1]*p[2],p[3],p[4]])
+def remain(rows):A,b=norm(rows);return np.array([(-bound(A,b,-v),bound(A,b,v)) for v in np.eye(5)])
+inside=lambda L:bool((L[:,0]>=CLO).all() and (L[:,1]<=CHI).all())
+def attempt(phi,x0,p,rng,T=8.):
+  """phi を信じて作った制御則で 1 回試す。戻り値: 記録 H, 立てたか, 測定 Y, 力 U"""
+  y0=x0+rng.uniform(-NB,NB);c=controller(phi,y0)
+  if c is None:return None
+  H,_=simulate(c,x0,p,T,NB,rng);n=len(H)-1 if np.isnan(H[-1,8]) and H[-1,7]==0 else len(H);full=n==round(T/DT)
+  Y=H[:,9:15].copy();U=H[:n,7]
+  if not full:Y[-1]+=rng.uniform(-NB,NB)
+  else:U=U[:-1]
+  ok=bool(full and np.abs(H[-50:,2:4]).max()<np.radians(2) and np.abs(H[-50:,1]).max()<.1);return dict(H=H,ok=ok,Y=Y,U=U,V0=c.V0,fail=c.fail,phi=np.array(phi))
+def start(rng):return np.r_[0,np.pi+np.radians(rng.uniform(-1,1,2)),0,0,0]
+def story(p,seed,tries=6,guard=True):
+  rng=np.random.default_rng(seed);est=NOM5.copy();data=[];rows=[];out=[]
+  for t in range(tries):
+    o=attempt(est,start(rng),p,rng)
+    if o is None:out.append(None);break
+    out.append(o);Y,U=o['Y'],o['U'];o['sure']=None
+    if guard and t and o['ok']:  # 立てた回: 残った候補が保証の対象に入り、Vn<6 になる最初の時刻（0.2 秒ごとに調べる）
+      for k in range(100,len(U),10):
+        if Vn(Y[k])<LINE:
+          L=remain(rows+[candidates(Y[:k+1],U[:k])])
+          if inside(L):o['sure']=k*DT;o['L']=L;break
+    if o['ok'] and (t==0 or not guard or o['sure'] is not None):break
+    m=min(len(U),225);rows.append(candidates(Y[:m+1],U[:m]));data.append((Y[:m+1],U[:m]));o['after']=remain(rows);est=fit(data,est)
   return out
 if __name__=='__main__':
-  print('検査の線',LINE,'eta',ETA)
-  t0=time.time();o=story((.05,.05),1);print('時間',time.time()-t0)
-  for i,a in enumerate(o):print(i+1,'立てた',a['ok'],'終わり',len(a['V'])*DT,'引き継ぎ',a['on'],a['log'][:3],'推定',a['est'][[0,1,2,5,6]].round(4));print('   失敗後の検査1',a.get('after',(None,))[0],(a['after'][1].round(4).tolist() if 'after' in a else ''));print('   引き継ぎ時の候補',None if a['L'] is None else a['L'].round(4).tolist())
-  a=o[-1];h=a['H'];print('最大力',abs(h[:,6]).max(),'台車',abs(h[:,0]).max(),'最後',h[-1].round(4))
+  print('測定誤差の分',ERR,'判定の線',LINE)
+  for sd in(1,2,3):
+    t0=time.time();print('---',sd)
+    for i,o in enumerate(story(AFTER,sd)):
+      if o is None:print('計画なし');break
+      H=o['H'];print(i+1,'立てた',o['ok'],'終わり',round(len(H)*DT,2),'台車',abs(H[:,1]).max().round(3),'力',abs(H[:,7]).max().round(2),'V0',round(o['V0'],2),'推定',o['phi'].round(4),'未収束',o['fail'],'保証',o['sure']);print('   残った候補',(o.get('L',o.get('after'))).round(4).tolist())
+    print(time.time()-t0,flush=True)

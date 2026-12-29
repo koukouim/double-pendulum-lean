@@ -26,13 +26,17 @@ lake build           # 証明を検査し、使っている公理と参照経路
 - `AdaptiveMain.lean` / `AdaptiveExample.lean`：全体の定理と、±15 % の誤差がある具体例
 - `AdaptiveBasic.lean` / `AdaptiveData.lean`：補題と、証明書（自動生成）
 - `Hjb.lean`：HJB 方程式の検証定理、LQR は特別な場合
+- `HjbStable.lean`：力に上限があるときの HJB の最小化、HJB の解によるリアプノフの安定性定理（線形化しない一般の定理）
+- `HjbData.lean`：直立の近くの `V` の証明書（自動生成）
+- `HjbRegion.lean`：検査に通る制御則なら必ず直立に近づくこと（`sin θ` のまま扱う）
 - `Energy.lean`：振り上げに必要な仕事（制御の方法によらない）
 - `RegionData.lean`：受け止める範囲の証明書（自動生成）
 - `Region.lean`：非線形モデルのまま、LQR が必ず受け止める範囲
-- `Handoff.lean`：振り上げから LQR への切り替え
-- `DamperData.lean`：ヒンジに抵抗が加わったときの証明書（自動生成）
-- `Damper.lean`：抵抗のある振子のモデル、必要な仕事、第 4 回の保証が崩れること、作り直した保証
-- `Relearn.lean`：失敗のデータで候補を消す規則と、2 つの検査による引き継ぎ
+- `Handoff.lean`：LQR への切り替え
+- `Damper.lean`：ヒンジに抵抗のある振子のモデル、効くのは 5 個の比だけであること、抵抗に奪われる仕事
+- `RelearnData.lean`：抵抗と値の幅を見込んだ検査の証明書（自動生成）
+- `RelearnRegion.lean`：抵抗があると古い検査が使えないこと、新しい検査に通る制御則なら必ず直立に近づくこと
+- `Relearn.lean`：失敗のデータで候補を消す規則と、学び直したあとの保証
 - `Picture.lean`：画像 1 枚だけから力を決める制御器では、直立を安定にできないこと（非線形モデル）
 - `Sampled.lean`：1 コマの間、力を固定する場合は、直立から離れていく成分が必ず残ること（線形モデル）
 - `Check.lean`：公理の一覧、`Trace.lean`：参照経路をたどる `#path` コマンド
@@ -66,19 +70,37 @@ lake build           # 証明を検査し、使っている公理と参照経路
 
 範囲の証明書は `search/region_cert.py` で探し、`search/region_gen.py` で `RegionData.lean` にします。振り上げの計算と図は `swingup.py`、`swingup_figs.py` です（追加で `casadi` が必要）。振り上げが成功することは、シミュレーションで確かめただけです。
 
-## 記事の定理との対応：抵抗の変化と学び直し
+## 証明の範囲
+
+証明しているのは、摩擦・遅延・入力の上限・センサの故障を含まない**モデル**の性質です。実機の安全を保証するものではありません。`Region.lean`、`Handoff.lean`、`Picture.lean` は、入力を連続的に変える非線形モデルについての定理です。`Sampled.lean` は、入力を 1 コマずつ固定する線形モデルについての定理です。それ以外の非線形モデルの安定性は直立点の近くに限り、台車の移動範囲とモータの力のずれは線形モデルについての定理です。`Adaptive` で始まるファイルと `Tube.lean` は、20 ミリ秒ごとに制御する離散時間の線形モデルについての定理で、センサの雑音は含みません。
+
+## 記事の定理との対応：HJB の 1 本の制御則による振り上げ
+
+| 記事の定理 | Lean の定理 | ファイル |
+|---|---|---|
+| 定理 1（制御則は最善） | `hjbInput_min` | `HjbStable.lean` |
+| 定理 2（安定性の一般論） | `hjb_lyapunov` | `HjbStable.lean` |
+| 定理 3（検査に通れば直立に近づく） | `passes_upright`、`passes_reach`、`hjb_same_tilt`、`hjb_any_tilt` | `HjbRegion.lean` |
+| 補題（検査に通る制御則がある） | `HjbCert.core`、`hjb_decrease`、`passes_uh` | `HjbData.lean`、`HjbRegion.lean` |
+
+記事にない関連の定理：`uh` をつないだ場合の `hjb_upright`、コストの上限 `hjb_upright_cost`、逆算したコストに対する HJB の等式 `hjb_exact`。
+
+記事の図と表は、`search/` の `hjb_cert.py`、`hjb_gen.py`、`hjb_swing.py`、`hjb_check.py`、`hjb_figs.py` で作り直せます（`casadi`、`cvxpy`、`matplotlib` が必要。`gcc` があると速くなります）。`hjb_char.py` が 1 本の制御則です（HJB の特性方程式を多重シューティングで解く）。`hjb_control.py` は、最初の初期値を探す非線形最適化です。ぶら下がった状態から範囲に届くことと、制御則が検査に通ることは数値計算で、Lean では証明していません。
+
+## 記事の定理との対応：抵抗が加わった振子の学び直し
 
 | 記事の定理 | Lean の定理 | ファイル |
 |---|---|---|
 | 定理 1（5 個の比） | `eom_iff_ratios` | `Damper.lean` |
-| 定理 2（古い保証は使えない） | `old_guarantee_breaks` | `Damper.lean` |
+| 定理 2（古い検査は使えない） | `old_check_fails`、`no_old_law`、`oldPasses_before` | `RelearnRegion.lean` |
 | 定理 3（奪われる仕事） | `swingup_work`、`lost_nonneg` | `Damper.lean` |
-| 定理 4（3 つの収支） | `balance_cart`、`balance_lower`、`balance_upper` | `Relearn.lean` |
-| 定理 5（本当の値は消えない） | `Row.true_kept`、`balances_linear`、`remaining_antitone` | `Relearn.lean` |
-| 定理 6（作り直した保証） | `new_catch`、`new_upright`、`same_tilt_mem`、`any_tilt_mem` | `Damper.lean` |
-| 定理 7（引き継ぎは失敗しない） | `safe_relearn` | `Relearn.lean` |
+| 定理 4（3 つの収支） | `balance_cart`、`balance_lower`、`balance_upper`、`balances_linear` | `Relearn.lean` |
+| 定理 5（本当の値は消えない） | `Row.true_kept`、`remaining_antitone` | `Relearn.lean` |
+| 定理 6（新しい検査） | `new_upright`、`new_same_tilt`、`new_any_tilt` | `RelearnRegion.lean` |
+| 補題（どの候補でも通る制御則） | `Cert.core`、`passes_wn` | `RelearnData.lean`、`RelearnRegion.lean` |
+| 定理 7（学び直したあとの保証） | `safe_relearn`、`exists_law` | `Relearn.lean` |
 
-証明書は `search/damper_cert.py`、`search/damper_gen.py` で作ります。全体のシミュレーションは `relearn_demo.py`、`relearn_stats.py`、図は `damper_figs.py` です（先に `swingup.py` を実行）。測定値から係数の区間を求める計算は Python で書いたもので、区間が本当の値を含むことは証明していません。
+証明書は `search/relearn_cert.py 6`、`search/relearn_gen.py` で作ります。制御則は `hjb_par.py`（5 個の値を入力にした HJB の制御則）、学習は `relearn_learn.py`、全体のシミュレーションは `relearn_demo.py` と `relearn_stats.py`、検査のテストは `relearn_check.py`、収支の式の比較は `relearn_ident.py`、図は `relearn_figs.py` です。学び直しや振り上げが成功すること、作り直した制御則が検査に通ること、測定値から求めた区間が本当の値を含むことは、数値計算で、Lean では証明していません。
 
 ## 記事の定理との対応：画像 1 枚の限界
 
@@ -88,7 +110,3 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 定理 2（1 コマの間、力を固定すると、必ず離れていく） | `one_picture_sampled_grows`、`step_reverse`、`det_Ah`、`trace_Ah` | `Sampled.lean` |
 
 どちらも、ヒンジに抵抗がない場合の定理です。世界モデルの学習と実験は `search/world_model/` にあります。世界モデルや、学習した制御器の正しさは証明していません。
-
-## 証明の範囲
-
-証明しているのは、摩擦・遅延・入力の上限・センサの故障を含まない**モデル**の性質です。実機の安全を保証するものではありません。`Region.lean`、`Handoff.lean`、`Picture.lean` は、入力を連続的に変える非線形モデルについての定理です。`Sampled.lean` は、入力を 1 コマずつ固定する線形モデルについての定理です。それ以外の非線形モデルの安定性は直立点の近くに限り、台車の移動範囲とモータの力のずれは線形モデルについての定理です。`Adaptive` で始まるファイルと `Tube.lean` は、20 ミリ秒ごとに制御する離散時間の線形モデルについての定理で、センサの雑音は含みません。
