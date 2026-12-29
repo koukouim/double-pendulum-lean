@@ -5,6 +5,8 @@ import AdaptiveExample
 import Hjb
 import Handoff
 import Relearn
+import Picture
+import Sampled
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -92,3 +94,14 @@ import Relearn
 #print axioms Damper.Row.true_kept
 #print axioms Damper.remaining_antitone
 #print axioms Damper.safe_relearn
+
+/-! ## 1 枚の画像だけでは立てられない -/
+
+#print axioms Control.no_approach
+#print axioms Pendulum.onePictureLoop_reversible
+#print axioms Pendulum.one_picture_never_approaches
+#print axioms Control.det_trace_le
+#print axioms Pendulum.step_reverse
+#print axioms Pendulum.det_Ah
+#print axioms Pendulum.trace_Ah
+#print axioms Pendulum.one_picture_sampled_grows

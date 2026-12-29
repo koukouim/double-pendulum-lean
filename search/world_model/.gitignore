@@ -1,0 +1,10 @@
+.venv/
+.tools/
+*.pt
+*.log
+*.done
+*.trained
+*.ok
+figs/
+*.json
+__pycache__/
