@@ -2,7 +2,7 @@
 
 知っているもの: 運動方程式の形、棒の長さ、重力、加えた力、カメラの位置と部品の見た目
 知らないもの  : 5 個の値 φ=(ρ, μ, ν, c1, c2)、振子の位置・角度・速度
-使い方: python camera.py story 100 | eye | clips | radius | gap
+使い方: python camera.py story 100 | eye | clips
 """
 import sys,os,json,time,warnings;warnings.filterwarnings('ignore')
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
@@ -99,9 +99,8 @@ def story(seed,full=False,tries=6):
   if not full:o=[{k:(v.tolist() if isinstance(v,np.ndarray) else v) for k,v in a.items() if k not in('X','Y','U','Z')} for a in o]
   return dict(seed=seed,p=p.tolist(),tries=o,s=time.time()-t0)
 PT=np.array([1,.44,.46,.045,.045]);EST=PT*np.array([1.0093,1.0105,1.0052,.9934,.9969])
-def eye_job(a):name,phi,eye,n,s,R,trust,truth=a;o=attempt(phi,PT,np.random.default_rng(100+s),trust,eye=eye,n=n,R=R,truth=truth);return name,o['ok'],round(o['t'],2),round(o['sway'],1),o['err'].round(4).tolist()
-def radius_job(a):  # 推定がどれだけずれても成功するか（本当の状態を使わず、画像だけで動かす）
-  d,s=a;r=np.random.default_rng(700+s);e=r.choice([-1,1],5)*d*np.array([.1,1,1,1,1]);phi=PT*(1+e);o=attempt(phi,PT,r,.03,maxbad=60);return d,s,e.tolist(),bool(o and o['ok'])
+def eye_job(a):  # 制御の計算が解けない時刻が 25 回（0.5 秒分）を超えたら、失敗として打ち切る
+  name,phi,eye,n,s,R,trust,truth=a;o=attempt(phi,PT,np.random.default_rng(100+s),trust,eye=eye,n=n,R=R,truth=truth,maxbad=25);return name,o['ok'],round(o['t'],2),round(o['sway'],1),o['err'].round(4).tolist()
 if __name__=='__main__':
   m=sys.argv[1];n=int(sys.argv[2]) if len(sys.argv)>2 else 0;np.set_printoptions(suppress=True)
   with Pool(int(os.environ.get('CPU',2))) as P:
@@ -118,13 +117,9 @@ if __name__=='__main__':
         J+=[('estimated body, true state',EST,'fit',64,s,R64,.03,True)]
         for b,phi in(('true body',PT),('estimated body',EST)):J+=[(f'{b}, {h} {q}px',phi,h,q,s,np.maximum(RR[h,q],2e-4),.03,False) for h,q in(('centre',64),('fit',64))]
       A=[]
-      for r in P.imap(eye_job,J):A.append(r);json.dump(dict(read={str(k):v.tolist() for k,v in RR.items()},runs=A),open('eye.json','w'))
+      for r in P.imap_unordered(eye_job,J):A.append(r);json.dump(dict(read={str(k):v.tolist() for k,v in RR.items()},runs=A),open('eye.json','w'))
       for k in dict.fromkeys(a[0] for a in A):print(k,sum(a[1] for a in A if a[0]==k),'/',sum(a[0]==k for a in A))
     if m=='clips':
       F=[attempt(NOM5,body(s)[0],np.random.default_rng(300+s),1.) for s in range(10)];R={}
       for k in(3,4,5,7,10,20,40):R[k]=[(100*np.abs(fit([(o['Y'],o['U'][:-1])],k)/body(s)[0]-1)).tolist() for s,o in enumerate(F)];print(k,'median error %',np.median(R[k],0).round(1),'worst value, median',round(float(np.median(np.max(R[k],1))),1),flush=True)
       json.dump(R,open('clips.json','w'))
-    if m=='radius':
-      A=[]
-      for r in P.imap(radius_job,[(d,s) for d in(.02,.05,.1,.15,.2,.3) for s in range(10)]):A.append(r);json.dump(A,open('radius.json','w'))
-      for d in dict.fromkeys(a[0] for a in A):print('every value off by',d,'success',sum(a[3] for a in A if a[0]==d),'/ 10',flush=True)

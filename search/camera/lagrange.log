@@ -1,0 +1,15 @@
+{"kind": "known", "n": 1, "seed": 0, "similar": 0.033, "unseen": 0.037}
+{"kind": "known", "n": 4, "seed": 0, "similar": 0.034, "unseen": 0.033}
+{"kind": "known", "n": 16, "seed": 0, "similar": 0.017, "unseen": 0.015}
+{"kind": "lagrange", "n": 1, "seed": 0, "similar": 2.151, "unseen": 31.635}
+{"kind": "lagrange", "n": 1, "seed": 1, "similar": 3.027, "unseen": 22.967}
+{"kind": "lagrange", "n": 4, "seed": 0, "similar": 0.495, "unseen": 7.082}
+{"kind": "lagrange", "n": 4, "seed": 1, "similar": 0.473, "unseen": 11.652}
+{"kind": "lagrange", "n": 16, "seed": 0, "similar": 0.385, "unseen": 14.587}
+{"kind": "lagrange", "n": 16, "seed": 1, "similar": 0.403, "unseen": 16.569}
+{"kind": "plain", "n": 1, "seed": 0, "similar": 2.932, "unseen": 53.843}
+{"kind": "plain", "n": 1, "seed": 1, "similar": 3.763, "unseen": 68.517}
+{"kind": "plain", "n": 4, "seed": 0, "similar": 0.45, "unseen": 20.457}
+{"kind": "plain", "n": 4, "seed": 1, "similar": 0.44, "unseen": 14.805}
+{"kind": "plain", "n": 16, "seed": 0, "similar": 0.342, "unseen": 7.597}
+{"kind": "plain", "n": 16, "seed": 1, "similar": 0.343, "unseen": 7.874}

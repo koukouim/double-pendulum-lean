@@ -38,6 +38,7 @@ lake build           # 証明を検査し、使っている公理と参照経路
 - `RelearnRegion.lean`：抵抗があると古い検査が使えないこと、新しい検査に通る制御則なら必ず直立に近づくこと
 - `Relearn.lean`：失敗のデータで候補を消す規則と、学び直したあとの保証
 - `Picture.lean`：画像 1 枚だけから力を決める制御器では、直立を安定にできないこと（非線形モデル）
+- `Learning.lean`：失敗から学ぶループは、有限回の失敗で終わること（失敗するたびに、予測と記録がはっきり食い違う場合）
 - `Sampled.lean`：1 コマの間、力を固定する場合は、直立から離れていく成分が必ず残ること（線形モデル）
 - `Check.lean`：公理の一覧、`Trace.lean`：参照経路をたどる `#path` コマンド
 - `search/`：ゲインと証明書を探した Python（証明の正しさには関係しない）。`search/run.sh` で作り直せる
@@ -110,3 +111,13 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 定理 2（1 コマの間、力を固定すると、必ず離れていく） | `one_picture_sampled_grows`、`step_reverse`、`det_Ah`、`trace_Ah` | `Sampled.lean` |
 
 どちらも、ヒンジに抵抗がない場合の定理です。世界モデルの学習と実験は `search/world_model/` にあります。世界モデルや、学習した制御器の正しさは証明していません。
+
+## 記事の定理との対応：カメラと失敗から学ぶ
+
+| 記事の定理 | Lean の定理 | ファイル |
+|---|---|---|
+| 定理 1（失敗は有限回で終わる） | `failures_bounded`、`failure_removes_ball`、`failures_separated`、`truth_kept`、`cand_nonempty` | `Learning.lean` |
+| 定理 1 の補足 | `failures_le_boxes`、`exists_success` | `Learning.lean` |
+| 定理 2（推定の精度は、目の精度で決まる） | `estimate_error` | `Learning.lean` |
+
+実験は `search/camera/` にあります。定理の仮定（失敗すると、予測と映像がはっきり食い違う）は、実験で確かめたもので、証明していません。
