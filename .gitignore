@@ -3,3 +3,5 @@ __pycache__/
 search/*.npz
 search/*.json
 search/*.pkl
+search/T.json
+search/figs/

@@ -2,6 +2,9 @@ import Jacobian
 import Safety
 import Robust
 import AdaptiveExample
+import Hjb
+import Handoff
+import HjbRegion
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -49,3 +52,39 @@ import AdaptiveExample
 #print axioms Adaptive.within_budget
 #print axioms Adaptive.actual_force_le
 #print axioms Adaptive.uncertain_pendulum_upright
+
+/-! ## 振り上げと、受け止める範囲 -/
+
+#print axioms Control.hjb_lower
+#print axioms Control.hjb_attained
+#print axioms Control.hjb_optimal
+#print axioms Control.lqr_hjb
+#print axioms Pendulum.den_pos
+#print axioms Pendulum.swingup_work
+#print axioms Pendulum.swingup_travel
+#print axioms Pendulum.Region.core
+#print axioms Control.lyapunov_region
+#print axioms Pendulum.catch_region
+#print axioms Pendulum.catch_upright
+#print axioms Pendulum.same_tilt_mem
+#print axioms Pendulum.any_tilt_mem
+#print axioms Pendulum.safe_handoff
+#print axioms Pendulum.handoff_by_estimate
+
+/-! ## HJB の 1 本の制御則（線形化しない） -/
+
+#print axioms Control.hjbInput_min
+#print axioms Control.hjb_lyapunov
+#print axioms Control.hjb_cost_le
+#print axioms Pendulum.HjbCert.core
+#print axioms Pendulum.plant_affine
+#print axioms Pendulum.hjb_decrease
+#print axioms Pendulum.hjb_exact
+#print axioms Pendulum.hjb_upright
+#print axioms Pendulum.hjb_upright_cost
+#print axioms Pendulum.hjb_reach
+#print axioms Pendulum.hjb_same_tilt
+#print axioms Pendulum.hjb_any_tilt
+#print axioms Pendulum.passes_uh
+#print axioms Pendulum.passes_upright
+#print axioms Pendulum.passes_reach
