@@ -23,7 +23,7 @@ def pend(ax):
   return up
 def fig01():
   A=example()['tries'];r=np.random.default_rng(0);fig=plt.figure(figsize=(9.2,3.5),dpi=90);ax=[fig.add_axes([.012,.08,.2,.2*9.2/3.5]),fig.add_axes([.215,.0,.285,.80]),fig.add_axes([.512,.08,.2,.2*9.2/3.5]),fig.add_axes([.715,.0,.285,.80])]
-  for i,(t,s) in enumerate((('1 回目','前の体のつもりで動かす'),('2 回目','失敗の映像から体を推定し直した'))):fig.text(.012+.5*i,.925,t,fontsize=14,fontweight='bold',color=INK);fig.text(.012+.5*i,.845,s,fontsize=10.5,color=SUB);fig.text(.012+.5*i,.64,'AI が見ている画像（64×64 画素）',fontsize=9,color=SUB)
+  for i,(t,s) in enumerate((('1 回目','第 4 回の物体の値を信じて動かす'),('2 回目','失敗の映像から物体の値を推定し直した'))):fig.text(.012+.5*i,.925,t,fontsize=14,fontweight='bold',color=INK);fig.text(.012+.5*i,.845,s,fontsize=10.5,color=SUB);fig.text(.012+.5*i,.64,'AI が見ている画像（64×64 画素）',fontsize=9,color=SUB)
   im=[];noise=r.normal(0,SIG,(3,N,N))   # 容量を抑えるため、図では同じ雑音を使い回す
   for a in(ax[0],ax[2]):a.set_xticks([]);a.set_yticks([]);im.append(a.imshow(np.zeros((64,64,3)),interpolation='nearest'))
   up=[pend(ax[1]),pend(ax[3])];tx=fig.text(.985,.935,'',fontsize=10,color=SUB,ha='right');m=ax[1].text(0,1.02,'',ha='center',fontsize=13,fontweight='bold',color=INK);fr=list(range(0,340,4))+[339]*10
