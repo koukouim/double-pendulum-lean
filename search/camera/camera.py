@@ -2,7 +2,7 @@
 
 知っているもの: 運動方程式の形、棒の長さ、重力、加えた力、カメラの位置と部品の見た目
 知らないもの  : 5 個の値 φ=(ρ, μ, ν, c1, c2)、振子の位置・角度・速度
-使い方: python camera.py story 100 | eye | clips
+使い方: python camera.py story 100 | eye | clips | review
 """
 import sys,os,json,time,warnings;warnings.filterwarnings('ignore')
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
@@ -98,6 +98,36 @@ def story(seed,full=False,tries=6):
     runs.append((a['Y'],a['U'][:-1]));phi=fit(runs,K,phi)
   if not full:o=[{k:(v.tolist() if isinstance(v,np.ndarray) else v) for k,v in a.items() if k not in('X','Y','U','Z')} for a in o]
   return dict(seed=seed,p=p.tolist(),tries=o,s=time.time()-t0)
+BOX=np.array([[.95,1.05],[.34,.46],[.44,.56],[0,.05],[0,.05]])  # 候補の範囲。どの値の幅も 1 になるようにそろえて距離を測る
+def clips(o):n=len(o['Y'])-K+1;return [(o['Y'][i:i+K],o['U'][i:i+K-1]) for i in range(0,n,K)]
+def roll(S,u,phi):  # S: 6×m（m 通りの最初の状態）-> K×3×m（台車は 1 m を 3 rad とみなす）
+  z=S;o=[z[:3]*VS[:,None]]
+  for v in range(K-1):z=nxt(z,u[v],phi);o.append(z[:3]*VS[:,None])
+  return np.array(o)
+def mismatch(o,phi):  # 食い違い: 各区間で最初の状態をいちばん都合よく選んだときの、最大のずれ（線形計画をくり返す）。全区間の最大（度）
+  from scipy.optimize import linprog,least_squares
+  g=[]
+  for y,u in clips(o):
+    Y=y*VS;s=least_squares(lambda s:(roll(s[:,None],u,phi)[...,0]-Y).ravel(),np.r_[y[0],(y[2]-y[0])/2/DT]).x;best=np.abs(roll(s[:,None],u,phi)[...,0]-Y).max()
+    for _ in range(4):
+      h=1e-5;R=roll(np.c_[s,s[:,None]+np.eye(6)*h],u,phi);e=(R[...,0]-Y).ravel();J=((R[...,1:]-R[...,:1])/h).reshape(-1,6);one=np.ones((len(e),1))
+      q=linprog(np.r_[np.zeros(6),1],np.r_[np.c_[J,-one],np.c_[-J,-one]],np.r_[-e,e],bounds=[(-.3,.3)]*3+[(-3,3)]*3+[(0,None)])
+      if q.status:break
+      t=s+q.x[:6];b=np.abs(roll(t[:,None],u,phi)[...,0]-Y).max()
+      if b>=best-1e-7:break
+      s,best=t,b
+    g.append(best)
+  return float(np.degrees(max(g)))
+def slope(o,p,rng,m=20):  # 値を動かしたときの予測の変わりやすさ L（度）。記録に現れた最初の状態から、候補の範囲の値を m 通りずつ調べた最大
+  w=BOX[:,1]-BOX[:,0];L_=0
+  for i,(y,u) in enumerate(clips(o)):
+    s=o['X'][i*K]
+    for _ in range(m):
+      phi=rng.uniform(BOX[:,0],BOX[:,1]);d=np.array([(roll(s[:,None],u,phi+w*e*1e-4)-roll(s[:,None],u,phi-w*e*1e-4))[...,0]/2e-4 for e in np.eye(5)]);L_=max(L_,np.abs(d).sum(0).max())
+  return float(np.degrees(L_))
+def review_job(seed):
+  p,rng=body(seed);a=attempt(NOM5,p,rng,1.);phi=fit([(a['Y'],a['U'][:-1])],K,NOM5);v=dict(seed=seed,first=a['ok'],eps=mismatch(a,p),fail=mismatch(a,NOM5),updated=mismatch(a,phi),L=slope(a,p,np.random.default_rng(seed)))
+  o=attempt(phi,p,np.random.default_rng(8000+seed),1.,maxbad=25);v|=dict(values_only=o['ok'],vt=o['t'],vsway=o['sway']);o=attempt(NOM5,p,np.random.default_rng(8000+seed),.03,maxbad=25);v|=dict(filter_only=o['ok'],ft=o['t']);return v
 PT=np.array([1,.44,.46,.045,.045]);EST=PT*np.array([1.0093,1.0105,1.0052,.9934,.9969])
 def eye_job(a):  # 制御の計算が解けない時刻が 25 回（0.5 秒分）を超えたら、失敗として打ち切る
   name,phi,eye,n,s,R,trust,truth=a;o=attempt(phi,PT,np.random.default_rng(100+s),trust,eye=eye,n=n,R=R,truth=truth,maxbad=25);return name,o['ok'],round(o['t'],2),round(o['sway'],1),o['err'].round(4).tolist()
@@ -123,3 +153,7 @@ if __name__=='__main__':
       F=[attempt(NOM5,body(s)[0],np.random.default_rng(300+s),1.) for s in range(10)];R={}
       for k in(3,4,5,7,10,20,40):R[k]=[(100*np.abs(fit([(o['Y'],o['U'][:-1])],k)/body(s)[0]-1)).tolist() for s,o in enumerate(F)];print(k,'median error %',np.median(R[k],0).round(1),'worst value, median',round(float(np.median(np.max(R[k],1))),1),flush=True)
       json.dump(R,open('clips.json','w'))
+    if m=='review':  # 定理 1 の ε, L, r の見積もり、候補の検査、2 回目に変えた 2 つの設定の切り分け
+      A=[]
+      for r in P.imap_unordered(review_job,range(n or 40)):A.append(r);print(json.dumps(r),flush=True);json.dump(A,open('result_review.json','w'))
+      e=max(max(a['eps'],0) for a in A);f=min(a['fail'] for a in A);l=max(a['L'] for a in A);print('eps',e,'smallest failure',f,'L',l,'r',(f-e)/l,'bound',(int(l/(f-e))+1)**5,'| updated value passes',sum(a['updated']<=e for a in A),'| values only',sum(a['values_only'] for a in A),'filter only',sum(a['filter_only'] for a in A))

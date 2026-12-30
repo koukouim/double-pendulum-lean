@@ -119,5 +119,6 @@ lake build           # 証明を検査し、使っている公理と参照経路
 | 定理 1（失敗は有限回で終わる） | `failures_bounded`、`failure_removes_ball`、`failures_separated`、`truth_kept`、`cand_nonempty` | `Learning.lean` |
 | 定理 1 の補足 | `failures_le_boxes`、`exists_success` | `Learning.lean` |
 | 定理 2（推定の精度は、目の精度で決まる） | `estimate_error` | `Learning.lean` |
+| 検査を通した値は、残った候補に入る | `checked_mem` | `Learning.lean` |
 
 実験は `search/camera/` にあります。定理の仮定（失敗すると、予測と映像がはっきり食い違う）は、実験で確かめたもので、証明していません。

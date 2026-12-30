@@ -140,3 +140,4 @@ import Learning
 #print axioms Learning.failures_le_boxes
 #print axioms Learning.exists_success
 #print axioms Learning.estimate_error
+#print axioms Learning.checked_mem
