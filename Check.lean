@@ -8,6 +8,7 @@ import HjbRegion
 import Relearn
 import Picture
 import Sampled
+import Learning
 
 /-! # 公理の確認（`sorry` があれば `sorryAx` が出る） -/
 
@@ -128,3 +129,14 @@ import Sampled
 #print axioms Pendulum.det_Ah
 #print axioms Pendulum.trace_Ah
 #print axioms Pendulum.one_picture_sampled_grows
+
+/-! ## 失敗から学ぶループは、有限回の失敗で終わる -/
+
+#print axioms Learning.truth_kept
+#print axioms Learning.cand_nonempty
+#print axioms Learning.failure_removes_ball
+#print axioms Learning.failures_separated
+#print axioms Learning.failures_bounded
+#print axioms Learning.failures_le_boxes
+#print axioms Learning.exists_success
+#print axioms Learning.estimate_error
